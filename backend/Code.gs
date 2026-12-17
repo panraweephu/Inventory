@@ -1,0 +1,378 @@
+/**
+ * Inventory (BMA West FTTH dashboard) -- Google Sheets backend.
+ *
+ * The hosted page (GitHub Pages, no data in it) signs the user in with Google and calls this web app.
+ * This script checks the ID token, looks the email up in the Users tab and returns only the data
+ * packages that role may see. Packages are cut by sync/push.py before upload, so nothing here
+ * filters fields: it only chooses packages.
+ *
+ *   ADMIN, RH, RO  meta + region + full:<every PBH> + bounds:<every PBH>   (ADMIN also: adminLog)
+ *   PBH            meta + region + full:<own PBH>   + bounds:<own PBH>
+ *   SALE           meta + sale:<own PBH> + bounds:<own PBH>   (no MKS, fault, churn, trends, grades)
+ *
+ * ── Tabs ────────────────────────────────────────────────────────────────────
+ *   Users  email | role | pbh | name | active | note   (you edit this; created with a sample row on first use)
+ *          role: ADMIN, RH, RO, PBH or SALE. pbh: the PBH short name (e.g. Pak Kret) or its number 1-8,
+ *          needed for PBH and SALE. active: FALSE blocks the person without deleting the row.
+ *   Data   key | part | data   (written by push.py: gzip+base64 chunks, each prefixed "b")
+ *   Meta   last upload: built / pushed time, PBH list
+ *   Log    time | email | role | result   (one row per page open; ADMIN can read it in the page)
+ *
+ * ── Setup (once) ────────────────────────────────────────────────────────────
+ *   1. In the Google Sheet: Extensions > Apps Script, paste this file as Code.gs.
+ *   2. Project Settings > Script Properties:
+ *        OAUTH_CLIENT_ID = the Google Sign-In client ID used in src/template.html
+ *        SYNC_SECRET     = the text in Dashboard/Config/inventory_sync_secret.txt (push.py creates it)
+ *   3. Deploy > New deployment > Web app: Execute as "Me", Who has access "Anyone". Put the URL in
+ *      src/template.html (SYNC_URL) and sync/push.py (SYNC_URL).
+ *   "Anyone" only means the URL answers; every data request still needs a valid Google sign-in of a Users row.
+ *
+ * ── Speed ───────────────────────────────────────────────────────────────────
+ *   The page keeps the last data on the device, encrypted with a key only this script can give (deviceKey_),
+ *   and sends its tag ("have"); when nothing changed the reply is a few bytes. Every open still needs a
+ *   verified Google sign-in: without one the page gets no key and no data. Packages are served from CacheService (filled on upload), the Data tab is only the
+ *   fallback. Verified tokens and the Users tab are cached briefly.
+ */
+
+var ALL_ROLES = ["ADMIN", "RH", "RO"];
+var ROLES = ["ADMIN", "RH", "RO", "PBH", "SALE"];
+var CACHE_SECONDS = 21600; // CacheService maximum (6 h); refilled from the Data tab on a miss
+var USERS_SECONDS = 60; // a Users tab edit takes effect within a minute
+var KEY_RE = /^(meta|region|(full|sale|bounds):\d{1,2})$/;
+
+function doGet() {
+  return json_({ ok: true });
+}
+
+function doPost(e) {
+  try {
+    if (!e || !e.postData || e.postData.contents.length > 2000000) throw new Error("bad_request");
+    var b = JSON.parse(e.postData.contents);
+    if (!b || typeof b !== "object") throw new Error("bad_request");
+    if (b.action === "getData") return json_(getData_(b));
+    if (b.action === "adminLog") return json_(adminLog_(b));
+    if (b.action === "pushBegin" || b.action === "pushRows" || b.action === "pushCommit") {
+      requireSecret_(b.secret);
+      return json_(withLock_(function () {
+        if (b.action === "pushBegin") return pushBegin_();
+        if (b.action === "pushRows") return pushRows_(b.rows);
+        return pushCommit_(b.count, b.meta || {});
+      }));
+    }
+    return json_({ ok: false, error: "bad_action" });
+  } catch (err) {
+    return errorResponse_(err);
+  }
+}
+
+// ---------- reading ----------
+
+function getData_(b) {
+  if (b.have != null && (typeof b.have !== "string" || b.have.length > 200)) throw new Error("bad_request");
+  var email = verifyIdToken_(b.idToken);
+  if (!email) throw new Error("not_signed_in");
+  var u = findUser_(email);
+  if (!u.ok) {
+    log_(email, u.role || "", u.error);
+    throw new Error(u.error);
+  }
+  var props = PropertiesService.getScriptProperties();
+  var version = props.getProperty("DATA_VERSION");
+  if (!version) throw new Error("no_data");
+  var n = JSON.parse(props.getProperty("PBH_SHORT") || "[]").length;
+  var scope = ALL_ROLES.indexOf(u.role) !== -1 ? "all" : u.role.toLowerCase() + ":" + u.pbh;
+  var tag = version + "|" + scope;
+  var me = { email: email, name: u.name, role: u.role, pbh: u.pbh };
+  var key = deviceKey_(tag, email);
+  if (b.have === tag) {
+    log_(email, u.role, "ok (device copy)");
+    return { ok: true, same: true, tag: tag, me: me, key: key };
+  }
+  var keys = ["meta"];
+  if (scope === "all") {
+    keys.push("region");
+    for (var p = 0; p < n; p++) keys.push("full:" + p, "bounds:" + p);
+  } else if (u.role === "PBH") keys.push("region", "full:" + u.pbh, "bounds:" + u.pbh);
+  else keys.push("sale:" + u.pbh, "bounds:" + u.pbh);
+  var blobs = readBlobs_(keys, version);
+  log_(email, u.role, "ok");
+  return { ok: true, tag: tag, me: me, key: key, blobs: blobs };
+}
+
+// The page keeps its last data on the device encrypted (AES-GCM) with this key and only gets the key after a
+// verified sign-in, so the stored copy is unreadable once the person is signed out or removed. Per person and
+// per data version; the secret it is derived from never leaves this script.
+function deviceKey_(tag, email) {
+  var props = PropertiesService.getScriptProperties(), s = props.getProperty("DEVICE_KEY_SECRET");
+  if (!s) {
+    s = Utilities.getUuid() + Utilities.getUuid();
+    props.setProperty("DEVICE_KEY_SECRET", s);
+  }
+  return Utilities.base64Encode(Utilities.computeHmacSha256Signature(tag + "|" + email, s));
+}
+
+function adminLog_(b) {
+  var email = verifyIdToken_(b.idToken);
+  if (!email) throw new Error("not_signed_in");
+  var u = findUser_(email);
+  if (!u.ok || u.role !== "ADMIN") throw new Error("forbidden");
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Log");
+  var log = [];
+  if (sh && sh.getLastRow() > 1) {
+    var from = Math.max(2, sh.getLastRow() - 199);
+    log = sh.getRange(from, 1, sh.getLastRow() - from + 1, 4).getValues().reverse().map(function (r) {
+      return [r[0] instanceof Date ? r[0].toISOString() : String(r[0]), String(r[1]), String(r[2]), String(r[3])];
+    });
+  }
+  var props = PropertiesService.getScriptProperties();
+  return { ok: true, log: log, users: readUsers_(), builtAt: props.getProperty("BUILT_AT"), pushedAt: props.getProperty("PUSHED_AT") };
+}
+
+// Packages from the cache; any missing part is read from the Data tab once and put back.
+function readBlobs_(keys, version) {
+  var parts = JSON.parse(PropertiesService.getScriptProperties().getProperty("PARTS") || "{}");
+  var cache = CacheService.getScriptCache(), names = [];
+  keys.forEach(function (k) {
+    for (var i = 0; i < (parts[k] || 0); i++) names.push(cacheName_(version, k, i));
+  });
+  var got = cache.getAll(names);
+  if (Object.keys(got).length < names.length) {
+    var all = readDataTab_("Data");
+    var fill = {};
+    names.forEach(function (nm) {
+      if (got[nm] == null && all[nm.slice(version.length + 1)] != null) got[nm] = fill[nm] = all[nm.slice(version.length + 1)];
+    });
+    putAll_(cache, fill);
+  }
+  var out = {};
+  keys.forEach(function (k) {
+    var s = "";
+    for (var i = 0; i < (parts[k] || 0); i++) {
+      var c = got[cacheName_(version, k, i)];
+      if (c == null) throw new Error("data_incomplete: " + k);
+      s += c.slice(1); // drop the "b" guard
+    }
+    if (s) out[k] = s;
+  });
+  return out;
+}
+function cacheName_(version, key, part) {
+  return version + "|" + key + "|" + part;
+}
+function readDataTab_(name) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues().forEach(function (r) {
+    out[r[0] + "|" + Number(r[1])] = String(r[2]);
+  });
+  return out;
+}
+function putAll_(cache, obj) {
+  // putAll fails as a whole past its size limit, so go in small groups
+  var batch = {}, size = 0;
+  Object.keys(obj).forEach(function (k) {
+    batch[k] = obj[k];
+    size += obj[k].length;
+    if (size > 400000) {
+      cache.putAll(batch, CACHE_SECONDS);
+      batch = {};
+      size = 0;
+    }
+  });
+  if (size) cache.putAll(batch, CACHE_SECONDS);
+}
+
+// ---------- uploading (push.py only, SYNC_SECRET) ----------
+// Rows go to DataNew; commit swaps it in, so a page open during an upload still gets the old, complete set.
+
+function pushBegin_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var old = ss.getSheetByName("DataNew");
+  if (old) ss.deleteSheet(old);
+  var sh = ss.insertSheet("DataNew");
+  sh.appendRow(["key", "part", "data"]);
+  sh.getRange("C:C").setNumberFormat("@");
+  return { ok: true };
+}
+
+function pushRows_(rows) {
+  if (!Array.isArray(rows) || !rows.length || rows.length > 200) throw new Error("bad_rows");
+  rows.forEach(function (r) {
+    if (!Array.isArray(r) || r.length !== 3 || !KEY_RE.test(String(r[0])) || !(r[1] >= 0) || typeof r[2] !== "string" || r[2].charAt(0) !== "b" || r[2].length > 49000)
+      throw new Error("bad_rows");
+  });
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("DataNew");
+  if (!sh) throw new Error("bad_rows: call pushBegin first");
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 3).setValues(rows);
+  return { ok: true, rows: rows.length };
+}
+
+function pushCommit_(count, meta) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName("DataNew");
+  if (!sh || sh.getLastRow() - 1 !== count) throw new Error("bad_rows: expected " + count + " rows, DataNew has " + (sh ? sh.getLastRow() - 1 : 0));
+  var data = readDataTab_("DataNew"), parts = {};
+  Object.keys(data).forEach(function (k) {
+    var key = k.split("|")[0];
+    parts[key] = (parts[key] || 0) + 1;
+  });
+  var old = ss.getSheetByName("Data");
+  if (old) ss.deleteSheet(old);
+  sh.setName("Data");
+  var version = String(Date.now());
+  var props = PropertiesService.getScriptProperties();
+  props.setProperties({
+    DATA_VERSION: version,
+    PARTS: JSON.stringify(parts),
+    PBH_SHORT: JSON.stringify(meta.pbhShort || []),
+    BUILT_AT: String(meta.builtAt || ""),
+    PUSHED_AT: new Date().toISOString(),
+  });
+  var warm = {};
+  Object.keys(data).forEach(function (k) {
+    warm[version + "|" + k] = data[k];
+  });
+  putAll_(CacheService.getScriptCache(), warm);
+  trimLog_(365); // keep the Log to the last 12 months, like the data
+  var m = ss.getSheetByName("Meta") || ss.insertSheet("Meta");
+  m.clear();
+  m.getRange(1, 1, 4, 2).setValues([
+    ["built", String(meta.builtAt || "")],
+    ["pushed", new Date().toISOString()],
+    ["cells", count],
+    ["pbh", (meta.pbhShort || []).map(function (s, i) { return i + 1 + " " + s; }).join(", ")],
+  ]);
+  return { ok: true, version: version };
+}
+
+// ---------- users ----------
+
+function readUsers_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get("users");
+  if (hit) return JSON.parse(hit);
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName("Users");
+  if (!sh) {
+    sh = ss.insertSheet("Users");
+    sh.appendRow(["email", "role", "pbh", "name", "active", "note"]);
+    sh.appendRow(["example@gmail.com", "SALE", "Pak Kret", "ชื่อตัวอย่าง", false, "ตัวอย่าง: role = ADMIN, RH, RO, PBH หรือ SALE. pbh ใส่ชื่อ PBH (เช่น Pak Kret) หรือเลข 1-8 สำหรับ PBH และ SALE. ลบแถวนี้ได้"]);
+  }
+  var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim().toLowerCase(); });
+  var col = function (n) { return h.indexOf(n); };
+  var users = v.slice(1).filter(function (r) { return String(r[col("email")]).trim(); }).map(function (r) {
+    var active = col("active") === -1 ? true : r[col("active")];
+    return {
+      email: String(r[col("email")]).trim().toLowerCase(),
+      role: String(r[col("role")] || "").trim().toUpperCase(),
+      pbh: col("pbh") === -1 ? "" : String(r[col("pbh")]).trim(),
+      name: col("name") === -1 ? "" : String(r[col("name")]).trim(),
+      active: active === "" || active === true || String(active).toUpperCase() === "TRUE",
+    };
+  });
+  cache.put("users", JSON.stringify(users), USERS_SECONDS);
+  return users;
+}
+
+function findUser_(email) {
+  var e = String(email).toLowerCase(), u = readUsers_().filter(function (x) { return x.email === e; })[0];
+  if (!u || !u.active) return { ok: false, error: "no_access" };
+  if (ROLES.indexOf(u.role) === -1) return { ok: false, error: "bad_role", role: u.role };
+  var out = { ok: true, role: u.role, name: u.name, pbh: null };
+  if (ALL_ROLES.indexOf(u.role) !== -1) return out;
+  var list = JSON.parse(PropertiesService.getScriptProperties().getProperty("PBH_SHORT") || "[]");
+  var want = u.pbh.toLowerCase(), i = -1;
+  if (/^\d+$/.test(want)) i = Number(want) - 1;
+  else list.forEach(function (s, k) { if (String(s).toLowerCase() === want) i = k; });
+  if (!(i >= 0 && i < list.length)) return { ok: false, error: "no_pbh", role: u.role };
+  out.pbh = i;
+  return out;
+}
+
+function trimLog_(days) {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Log");
+  if (!sh || sh.getLastRow() < 2) return;
+  var cut = Date.now() - days * 864e5, t = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(), old = 0;
+  while (old < t.length && new Date(t[old][0]).getTime() < cut) old++;
+  if (old) sh.deleteRows(2, old);
+}
+
+function log_(email, role, result) {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName("Log");
+    if (!sh) {
+      sh = ss.insertSheet("Log");
+      sh.appendRow(["time", "email", "role", "result"]);
+    }
+    sh.appendRow([new Date(), email, role, result]);
+  } catch (e) {
+    console.error(e); // a log failure never blocks the page
+  }
+}
+
+// ---------- auth ----------
+
+function requireSecret_(secret) {
+  var expected = PropertiesService.getScriptProperties().getProperty("SYNC_SECRET");
+  if (!expected) throw new Error("SYNC_SECRET script property is not set");
+  if (secret !== expected) throw new Error("forbidden");
+}
+
+// Google's tokeninfo answer, cached per token (by hash) until shortly before it expires, at most 10 minutes.
+// Junk is refused before calling Google (not a JWT for our client, expired), and Google calls are capped per minute,
+// so nobody can burn this script's quota with fake tokens. The signature itself is checked by tokeninfo.
+var TOKENINFO_PER_MINUTE = 300;
+function verifyIdToken_(idToken) {
+  if (!idToken || typeof idToken !== "string" || idToken.length > 4096) return null;
+  var parts = idToken.split(".");
+  if (parts.length !== 3) return null;
+  var clientId0 = PropertiesService.getScriptProperties().getProperty("OAUTH_CLIENT_ID"), pl;
+  try {
+    var b = parts[1] + "===".slice((parts[1].length + 3) % 4);
+    pl = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(b)).getDataAsString());
+  } catch (e) {
+    return null;
+  }
+  if (!pl || pl.aud !== clientId0 || !(Number(pl.exp) * 1000 > Date.now()) || ["accounts.google.com", "https://accounts.google.com"].indexOf(pl.iss) === -1) return null;
+  var cache = CacheService.getScriptCache();
+  var h = "t|" + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, idToken));
+  var hit = cache.get(h);
+  if (hit) return hit;
+  var slot = "q|" + Math.floor(Date.now() / 60000), used = Number(cache.get(slot) || 0);
+  if (used >= TOKENINFO_PER_MINUTE) throw new Error("busy");
+  cache.put(slot, String(used + 1), 120);
+  var resp = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), { muteHttpExceptions: true });
+  if (resp.getResponseCode() !== 200) return null;
+  var d = JSON.parse(resp.getContentText());
+  var clientId = PropertiesService.getScriptProperties().getProperty("OAUTH_CLIENT_ID");
+  if (!clientId) throw new Error("OAUTH_CLIENT_ID script property is not set");
+  if (d.aud !== clientId || ["accounts.google.com", "https://accounts.google.com"].indexOf(d.iss) === -1 || !d.email || String(d.email_verified) !== "true") return null;
+  var left = Number(d.exp) - Math.floor(Date.now() / 1000) - 60;
+  if (left <= 0) return null;
+  var email = String(d.email).toLowerCase();
+  cache.put(h, email, Math.min(600, left));
+  return email;
+}
+
+// ---------- plumbing ----------
+
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Only our own error codes go back to the caller; anything else is logged for the owner.
+var CALLER_ERROR_RE = /^(forbidden|not_signed_in|no_access|no_pbh|bad_role|bad_rows|bad_action|bad_request|busy|no_data|data_incomplete)/;
+function errorResponse_(err) {
+  var msg = String((err && err.message) || err);
+  if (CALLER_ERROR_RE.test(msg)) return json_({ ok: false, error: msg.split(":")[0] });
+  console.error(msg);
+  return json_({ ok: false, error: "server_error" });
+}

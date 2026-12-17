@@ -1,0 +1,16 @@
+# Allowlist: only the page, its source, the backend and the upload script are ever committed.
+# Excel files, secrets, built previews and anything else dropped here by mistake stay local.
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/src/
+!/backend/
+!/sync/
+/sync/*
+!/sync/push.py
+*.xlsx
+*.xlsb
+*.csv
+*secret*
+.DS_Store

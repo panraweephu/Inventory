@@ -1,0 +1,1709 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src REPLACE_WITH_WEB_APP_URL https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: https://server.arcgisonline.com; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="แดชบอร์ดภาพรวม FTTH ของ BMA West: Happy Block, หมู่บ้าน และอาคาร แยกตาม PBH อำเภอ ตำบล พร้อมแผนที่และขอบเขตพื้นที่">
+<title>BMA West ภาพรวม FTTH</title>
+<style>
+/* Hallmark · shape: app screen · theme: custom (Linear-like hairline light, cobalt signal) · genre: modern-minimal
+ * critique: a regional head reads the region's numbers on one tab, drills PBH > district > subdistrict, and opens any area on the map with its real border.
+ * signature: area table whose rows open the map on that area's border; movers fly to the place
+ * waive: 24b (dense app UI uses 2px half-steps: 6px, 10px, 14px), 38iii (h2 span is muted meta, not an accent word) */
+/*__FONT__*/
+:root {
+  --font: "Anuphan", system-ui, sans-serif;
+  --bg: #f4f5f7;
+  --surface: #fcfcfd;
+  --surface-2: #eef0f3;
+  --ink: #15181d;
+  --ink-2: #4a515c;
+  --ink-3: #6b7280;
+  --line: #e1e4e8;
+  --line-2: #cfd4da;
+  --accent: #2453d6;
+  --accent-soft: #e6ecfb;
+  --rise: #0f7a55;
+  --drop: #c0392b;
+  --mark-up: #4fb366;
+  --mark-down: #c0122b;
+  --dot-up: var(--mark-up);
+  --dot-down: var(--mark-down);
+  --dot-flat: #9aa1ab;
+  --dot-none: #cdd1d7;
+  --area-line: #5b6470;
+  --area-fill: #2453d6;
+  --line-data: #3d4550; --line-fill: #e9ecf0;
+  --rise-soft: #e2f4ec; --drop-soft: #fbe7e4;
+  --true-c: #c0122b; --true-soft: #fdeaea;
+  --comp: #4fb366; --comp-soft: #e4f4e8;
+  --cap: #0b7d84; --cap-soft: #def2f2;
+  --care: #a35a00; --care-soft: #fcf0de;
+  --op-true: var(--true-c); --op-ais: var(--comp); --op-nt: #8d949e;
+  --s1: #1d7a3e; --s2: #a9dcb6; --s3: #f2b3b9; --s4: #c0122b;
+  --u1: #c4c9d0; --u2: #a6dbb3; --u3: #3fae66; --u4: #0f6532;
+  --h1: #f8d9a8; --h2: #eea849; --h3: #c46a0c; --h4: #7a3d02;
+  --lift: 0 1px 2px rgb(21 24 29 / .12);
+  --shadow: 0 8px 28px rgb(21 24 29 / .12), 0 1px 3px rgb(21 24 29 / .08);
+  --label-halo: #fcfcfd;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+  --dur-micro: 120ms;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0d0f12;
+  --surface: #14171b;
+  --surface-2: #1b1f24;
+  --ink: #e9ebee;
+  --ink-2: #b3b9c2;
+  --ink-3: #8d949e;
+  --line: #252a31;
+  --line-2: #343a42;
+  --accent: #7d9bf2;
+  --accent-soft: #1c2742;
+  --rise: #43c08d;
+  --drop: #f07a66;
+  --mark-up: #53b26c;
+  --mark-down: #c73441;
+  --dot-up: var(--mark-up);
+  --dot-down: var(--mark-down);
+  --dot-flat: #6b727c;
+  --dot-none: #3a4048;
+  --area-line: #a3abb6;
+  --area-fill: #7d9bf2;
+  --line-data: #c3c9d1; --line-fill: #1f242b;
+  --rise-soft: #10291e; --drop-soft: #321713;
+  --true-c: #c73441; --true-soft: #34171a;
+  --comp: #53b26c; --comp-soft: #11291a;
+  --cap: #4cc9cf; --cap-soft: #0d2a2c;
+  --care: #f2ae4e; --care-soft: #2f2210;
+  --op-true: var(--true-c); --op-ais: var(--comp); --op-nt: #8d949e;
+  --s1: #7fdc98; --s2: #2c5a3a; --s3: #6a2a31; --s4: #ff7a84;
+  --u1: #4a5059; --u2: #2b6e40; --u3: #3fae66; --u4: #8ff0ac;
+  --h1: #4d3515; --h2: #8a5a1c; --h3: #d9892e; --h4: #ffc983;
+  --lift: 0 1px 2px rgb(0 0 0 / .5);
+  --shadow: 0 10px 30px rgb(0 0 0 / .45), 0 1px 3px rgb(0 0 0 / .4);
+  --label-halo: #14171b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow-x: clip; }
+body { font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-soft); color: var(--ink); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+.up { color: var(--rise); } .down { color: var(--drop); } .flat { color: var(--ink-3); }
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+[hidden] { display: none !important; }
+
+/* shell */
+.app { display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); height: 100dvh; }
+.bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); min-width: 0; flex-wrap: wrap; }
+.brand { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; margin-right: 4px; }
+.brand b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.brand span { color: var(--ink-3); font-size: 13px; }
+.tabs-main { display: inline-flex; gap: 4px; }
+.tabs-main button { border: 0; background: transparent; padding: 6px 12px; min-height: 36px; border-radius: var(--r-md); color: var(--ink-2); cursor: pointer; font-size: 15px; transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease); }
+.tabs-main button:hover { background: var(--surface-2); color: var(--ink); }
+.tabs-main button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.seg { display: inline-flex; padding: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); }
+.seg button { border: 0; background: transparent; padding: 5px 11px; min-height: 32px; border-radius: var(--r-sm); color: var(--ink-2); cursor: pointer; white-space: nowrap; font-size: 14px; transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease); }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--lift); font-weight: 600; }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+.search { position: relative; flex: 1 1 160px; min-width: 0; max-width: 400px; margin-left: auto; }
+.search input { width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg); }
+.search input::placeholder { color: var(--ink-3); }
+.search input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.results { position: absolute; z-index: 1200; top: calc(100% + 6px); left: 0; right: 0; max-height: 60vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 6px; }
+.res { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; border: 0; background: transparent; padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; }
+.res small { grid-column: 1; color: var(--ink-3); font-size: 13px; }
+.res em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 12px; color: var(--ink-2); background: var(--surface-2); border-radius: var(--r-sm); padding: 2px 8px; }
+.res[aria-selected="true"], .res:hover { background: var(--accent-soft); }
+.res-empty { padding: 12px; color: var(--ink-3); margin: 0; }
+.ghost { border: 1px solid var(--line-2); background: var(--surface); border-radius: var(--r-md); min-height: 36px; padding: 6px 12px; cursor: pointer; white-space: nowrap; transition: background-color var(--dur-micro) var(--ease); }
+.ghost:hover { background: var(--surface-2); }
+.ghost:active { transform: translateY(1px); }
+.ghost.sm { min-height: 30px; padding: 3px 10px; font-size: 13px; }
+.view { min-height: 0; min-width: 0; }
+
+/* dashboard tab */
+.dash { overflow-y: auto; }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 24px 24px 40px; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 2px 4px; font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
+.crumbs button { border: 0; background: none; padding: 2px 4px; margin: -2px -4px; border-radius: 4px; color: var(--accent); cursor: pointer; }
+.crumbs button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.crumbs .sep { color: var(--line-2); }
+.dhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+h1 { text-wrap: balance; font-size: 26px; line-height: 1.2; margin: 0; font-weight: 700; letter-spacing: -.015em; overflow-wrap: break-word; min-width: 0; }
+.asof { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 20px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; overflow: hidden; margin: 0; }
+.stat { padding: 14px 20px; border-left: 1px solid var(--line); border-top: 1px solid var(--line); min-width: 0; }
+.stat:nth-child(4n+1) { border-left: 0; }
+.stat:nth-child(-n+4) { border-top: 0; }
+.stat dt { font-size: 13px; color: var(--ink-3); }
+.stat dd { font-variant-numeric: tabular-nums; margin: 0; font-size: 24px; font-weight: 600; line-height: 1.3; }
+.stat dd small { font-size: 13px; font-weight: 500; margin-left: 6px; }
+.stat.lead dd { font-size: 30px; }
+.grid { display: grid; gap: 16px; margin-top: 16px; }
+.g-charts { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.g-movers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mt { margin-top: 16px; }
+h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+h2 span { font-weight: 400; color: var(--ink-3); font-size: 13px; }
+h2 .up, h2 .down { font-weight: 600; font-size: 16px; }
+.shares { display: flex; height: 12px; border-radius: 3px; overflow: hidden; gap: 2px; margin: 4px 0 8px; }
+.shares i { display: block; min-width: 2px; background: var(--c); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--ink-2); }
+.legend-row span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: var(--c); }
+.op-true { --c: var(--op-true); } .op-ais { --c: var(--op-ais); } .op-nt { --c: var(--op-nt); }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink-3); font-size: 11px; font-family: var(--font); }
+.chart .bar-up { fill: var(--mark-up); } .chart .bar-down { fill: var(--mark-down); }
+.chart .axis { stroke: var(--line-2); }
+.chart .ln { fill: none; stroke: var(--line-data); stroke-width: 2; }
+.chart .area { fill: var(--line-fill); }
+.chart rect.hit { fill: transparent; }
+.chart rect.hit:hover { fill: var(--surface-2); opacity: .6; }
+.tscroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { font-weight: 500; color: var(--ink-3); font-size: 13px; text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; padding-left: 0; }
+th.l, td.l { text-align: left; }
+td .nb { display: inline-block; min-width: 3.2em; text-align: right; }
+th:last-child, td:last-child { padding-right: 0; }
+th button { border: 0; background: none; padding: 2px 0; color: inherit; cursor: pointer; font-size: 13px; }
+th button:hover { color: var(--ink); }
+th.cur button { color: var(--ink); font-weight: 600; }
+th button[aria-sort]::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 4px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+th button[aria-sort="ascending"]::after { transform: rotate(180deg); }
+td { padding: 8px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background-color var(--dur-micro) var(--ease); }
+tbody tr.go { cursor: pointer; }
+tbody tr.go:hover { background: var(--surface-2); }
+td.name { min-width: 200px; max-width: 420px; }
+td.name b, td.name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.name b { font-weight: 500; }
+td.name small { color: var(--ink-3); font-size: 12px; }
+.mv td.name { max-width: 0; width: 60%; }
+.mv td.name b, .mv td.name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { color: var(--ink-3); font-size: 14px; padding: 12px 0; margin: 0; }
+.note { color: var(--ink-3); font-size: 13px; margin: 10px 0 0; }
+.foot { color: var(--ink-3); font-size: 12px; margin-top: 24px; }
+
+/* role views */
+.ctrls { display: contents; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 18px 12px; min-width: 0; display: flex; flex-direction: column; }
+.tile h3 { margin: 0; font-size: 14px; font-weight: 500; color: var(--ink-2); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.tile h3 em { font-style: normal; font-weight: 600; font-size: 12px; color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.tile .big { font-size: 30px; font-weight: 700; line-height: 1.25; margin-top: 2px; color: var(--ink); letter-spacing: -.01em; }
+.tile .big.up { color: var(--rise); } .tile .big.down { color: var(--drop); }
+.tile .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+.tile .sub b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tile .spark { margin-top: auto; padding-top: 8px; }
+.meter { margin-top: auto; height: 6px; border-radius: 3px; background: var(--surface-2); }
+.tile .sub + .meter { margin-top: auto; }
+.meter i { display: block; height: 6px; border-radius: 3px; background: var(--line-data); }
+.tile:has(.meter) .sub:last-of-type { margin-bottom: 10px; }
+.tile .spark svg { display: block; width: 100%; height: 34px; overflow: visible; }
+.spark .ln { fill: none; stroke: var(--line-data); stroke-width: 2; }
+.spark .dot { fill: var(--line-data); }
+.spark rect.hit { fill: transparent; }
+.rolebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.rolebar .seg button { font-size: 14px; padding: 6px 14px; }
+.rolebar .lede { margin: 0; }
+.att .tag { font-weight: 600; }
+.att td.l { width: 1%; white-space: nowrap; } .att td.l .tag + .tag { margin-left: 4px; } .att td.num { text-align: right; } .att td.num > span + span { margin-left: 10px; }
+.tag.k-drop { background: var(--drop-soft); color: var(--drop); } .tag.k-churn { background: var(--care-soft); color: var(--care); } .tag.k-share { background: var(--surface-2); color: var(--ink-2); }
+/* text wears text inks; series colours stay on marks */
+.c-true, .c-comp, .c-cap { color: var(--ink); } .c-care { color: var(--care); }
+.pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill.up { background: var(--rise-soft); color: var(--rise); } .pill.down { background: var(--drop-soft); color: var(--drop); } .pill.flat { background: var(--surface-2); color: var(--ink-3); }
+.tag { display: inline-block; border-radius: var(--r-sm); padding: 0 7px; font-size: 12px; font-weight: 600; }
+.tag.g-H { background: var(--rise-soft); color: var(--rise); } .tag.g-M { background: var(--care-soft); color: var(--care); } .tag.g-L { background: var(--surface-2); color: var(--ink-3); }
+.dbar { display: inline-block; width: 48px; height: 6px; margin-right: 8px; vertical-align: middle; }
+.dbar i { display: block; height: 100%; border-radius: 3px; background: var(--c); }
+.sbar { display: inline-flex; width: 56px; height: 6px; gap: 1px; margin-right: 8px; vertical-align: middle; border-radius: 3px; overflow: hidden; }
+.sbar i { display: block; height: 100%; background: var(--c); }
+td.hot { background: var(--care-soft); color: var(--care); font-weight: 600; }
+td.good { color: var(--true-c); font-weight: 600; }
+.heat { border-collapse: separate; border-spacing: 3px; font-size: 13px; }
+.heat th { text-align: center; padding: 4px; border: 0; }
+.heat th:first-child { text-align: left; }
+.heat td { text-align: center; padding: 6px 4px; border: 0; border-radius: 4px; min-width: 50px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.heat td.name { text-align: left; font-weight: 500; border-radius: 0; min-width: 160px; max-width: 300px; }
+.ell { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.heat td.tot { outline: 1px solid var(--line-2); }
+.heat tr.total td { border-top: 0; }
+.heat tr.total td.name { font-weight: 700; }
+.heatkey { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+.heatkey i { width: 22px; height: 10px; border-radius: 2px; display: inline-block; }
+.watch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+.watch h2 b { font-size: 16px; }
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.picker button { text-align: left; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); padding: 14px 16px; cursor: pointer; }
+.picker button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.picker button b { font-size: 15px; }
+.picker button > b { display: block; }
+.picker button small { display: block; font-size: 12px; margin-bottom: 8px; }
+.picker button span { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); }
+.lede { color: var(--ink-2); margin: -8px 0 16px; font-size: 14px; }
+
+/* chart tooltip */
+.ctip { position: fixed; z-index: 2000; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--r-md); padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.ctip b { font-variant-numeric: tabular-nums; }
+.chart .dot { fill: var(--surface); stroke: var(--line-data); stroke-width: 2; }
+.chart .grid { stroke: var(--line); stroke-dasharray: 2 3; }
+.chart .endlbl { fill: var(--ink); font-weight: 700; font-size: 12px; }
+.chart rect.hit { cursor: crosshair; }
+.chart rect.hit:hover, .chart rect.hit:focus { fill: var(--accent-soft); opacity: .55; outline: none; }
+.mapseg { position: absolute; z-index: 800; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.mapseg .seg { box-shadow: var(--shadow); background: var(--surface); }
+.mapwrap:has(.drawer:not([hidden])) .mapseg { right: 424px; }
+@media (max-width: 760px) { .mapwrap:has(.drawer:not([hidden])) .mapseg { right: 8px; } .mapseg { top: auto; bottom: 64px; right: 8px; } }
+.mapseg small { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px 8px; color: var(--ink-3); font-size: 12px; box-shadow: var(--shadow); }
+
+/* map tab */
+.mapwrap { position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; background: var(--bg); }
+.mapwrap .leaflet-container { font-family: var(--font); background: var(--bg); }
+.card { position: absolute; z-index: 800; top: 12px; left: 12px; width: min(340px, calc(100% - 24px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; }
+.card h1 { font-size: 19px; }
+.card .row { display: flex; gap: 20px; margin-top: 10px; }
+.card .row small { display: block; font-size: 12px; color: var(--ink-3); }
+.card .row b { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.card .hint { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+.card .acts { display: flex; gap: 8px; margin-top: 10px; }
+.legend { position: absolute; z-index: 800; left: 12px; bottom: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 10px 12px; font-size: 13px; color: var(--ink-2); }
+.legend b { display: block; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.legend ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px 14px; flex-wrap: wrap; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.legend li i.ring { background: transparent; border: 1.5px solid var(--dot-flat); }
+.legend li i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+.leaflet-tooltip.tip { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: var(--r-md); padding: 6px 10px; font-size: 13px; }
+.leaflet-tooltip.tip::before { display: none; }
+.leaflet-tooltip.area-label { background: transparent; border: 0; box-shadow: none; padding: 0; color: var(--ink); font-weight: 600; font-size: 12px; text-shadow: 0 0 3px var(--label-halo), 0 0 3px var(--label-halo), 0 0 2px var(--label-halo); white-space: nowrap; }
+.leaflet-tooltip.area-label.big { font-size: 13px; }
+.leaflet-tooltip.area-label::before { display: none; }
+.leaflet-control-attribution { background: color-mix(in srgb, var(--surface) 85%, transparent) !important; color: var(--ink-3) !important; }
+.leaflet-control-attribution a { color: var(--ink-2) !important; }
+.leaflet-bar a { background: var(--surface) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+.offline { position: absolute; z-index: 800; right: 12px; top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 12px; font-size: 13px; color: var(--ink-2); box-shadow: var(--shadow); }
+
+/* detail drawer */
+.drawer { position: absolute; z-index: 900; top: 12px; right: 12px; bottom: 12px; width: min(400px, calc(100% - 24px)); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow-y: auto; }
+.drawer header { position: sticky; top: 0; background: var(--surface); padding: 16px 20px 12px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; z-index: 1; }
+.drawer header h3 { margin: 0; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.drawer summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+.drawer .names { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); max-height: 180px; overflow-y: auto; }
+.mapwrap:has(.drawer:not([hidden])) .leaflet-bottom.leaflet-right { right: 412px; }
+@media (max-width: 760px) { .mapwrap:has(.drawer:not([hidden])) .leaflet-bottom.leaflet-right { right: 0; display: none; } }
+.drawer header p { margin: 0; color: var(--ink-3); font-size: 13px; grid-column: 1; }
+.drawer header .ghost { grid-row: 1 / span 2; grid-column: 2; align-self: start; }
+.drawer .sec { padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.drawer .sec:last-child { border-bottom: 0; }
+.drawer h2 { font-size: 15px; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; font-size: 14px; }
+.kv dt { color: var(--ink-3); } .kv dd { margin: 0; text-align: right; font-weight: 500; }
+.deltas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
+.deltas div { padding: 4px 0; border-left: 1px solid var(--line); }
+.deltas div:first-child { border-left: 0; }
+.deltas small { display: block; color: var(--ink-3); font-size: 12px; }
+.deltas b { font-size: 18px; font-weight: 600; }
+
+/* summary, freshness, info, compare, export */
+.hacts { display: flex; gap: 8px; flex-wrap: wrap; }
+.brief { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 20px 16px; margin-bottom: 16px; }
+.brief h2 { margin-bottom: 8px; }
+.brief ul { margin: 0; padding: 0 0 0 18px; display: grid; gap: 6px; }
+.brief li { font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.brief li::marker { color: var(--line-2); }
+.brief li b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.brief li b.up { color: var(--rise); } .brief li b.down { color: var(--drop); }
+.lnk { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 3px; }
+.lnk:hover { text-decoration-color: var(--accent); }
+.fresh { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.fresh span { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.fresh span.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.fresh span.old { background: var(--care-soft); color: var(--care); }
+.info { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-3); font-size: 12px; font-weight: 700; font-style: normal; line-height: 1; cursor: help; padding: 0; display: inline-grid; place-items: center; vertical-align: 1px; margin-left: 4px; flex: none; }
+.info:hover, .info:focus-visible { color: var(--accent); border-color: var(--accent); }
+.tile h3 > span { display: inline-flex; align-items: center; }
+.ctip.wide { white-space: normal; max-width: 320px; line-height: 1.5; }
+.csv { margin-left: 8px; }
+.cmp .cmpsel { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cmp label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-3); flex: 1 1 240px; }
+.cmp select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--r-md); min-height: 36px; padding: 4px 10px; }
+.cmp select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.cmp table td:first-child { color: var(--ink-2); }
+.cmp table td b { font-weight: 600; }
+.cmp .g-movers h3 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+
+/* map side: area card + list of places on screen */
+.side { position: absolute; z-index: 800; top: 12px; left: 12px; bottom: 132px; width: min(340px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.side > * { pointer-events: auto; }
+.side .card { position: static; width: auto; flex: none; }
+.plist { min-height: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
+.plist header { padding: 10px 12px 10px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+.plist .ph { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.plist .ph b { display: block; font-size: 14px; }
+.plist .ph small { display: block; font-size: 12px; color: var(--ink-3); }
+.plist .seg button { font-size: 13px; padding: 3px 9px; min-height: 28px; }
+.plist .fl { display: flex; gap: 6px; flex-wrap: wrap; }
+.plist ol { list-style: none; margin: 0; padding: 4px; overflow-y: auto; }
+.plist li button { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; border-radius: var(--r-sm); cursor: pointer; transition: background-color var(--dur-micro) var(--ease); }
+.plist li button:hover { background: var(--surface-2); }
+.plist li button.on { background: var(--accent-soft); }
+.plist li button > span:first-child { min-width: 0; }
+.plist li b, .plist li small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plist li b { font-weight: 500; font-size: 14px; }
+.plist li small { font-size: 12px; color: var(--ink-3); }
+.plist li .num { font-size: 13px; white-space: nowrap; }
+.pad { padding: 8px 14px 12px; }
+.mob { display: none; }
+a.ghost { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.drawer header .acts { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.brief h2 .info, h2 .ttl .info { vertical-align: 0; }
+.toast { position: fixed; z-index: 2100; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--surface); border-radius: var(--r-md); padding: 8px 14px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
+
+/* sign-in gate */
+.gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--bg); }
+.gate-card { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 28px 28px 24px; display: grid; gap: 14px; }
+.gate-card h1 { font-size: 22px; }
+.gate-card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.gate-card .brand { margin: 0; }
+#gsiBtn { min-height: 44px; }
+.gate[data-state="loading"] #gsiBtn { display: none; }
+.gate-status { min-height: 1.5em; font-size: 14px !important; }
+.gate-status:empty { display: none; }
+.gate[data-state="denied"] .gate-status, .gate[data-state="error"] .gate-status { color: var(--drop) !important; font-weight: 500; }
+.gate .bar-load { height: 3px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.gate .bar-load i { display: block; height: 100%; width: 40%; background: var(--accent); border-radius: 2px; animation: slide 1.1s var(--ease) infinite; }
+.gate:not([data-state="loading"]) .bar-load { display: none; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+.gate-foot { font-size: 13px !important; color: var(--ink-3) !important; border-top: 1px solid var(--line); padding-top: 12px; }
+.gate-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+/* theme toggle + its wipe */
+.theme { display: inline-flex; align-items: center; gap: 6px; }
+.bar .theme { width: 36px; padding: 0; justify-content: center; }
+.bar .theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+/* who is signed in */
+.who { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; color: var(--ink-2); }
+.who b { font-weight: 600; color: var(--ink); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rolechip { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+#gsiSlot:empty { display: none; }
+.adm table td { white-space: nowrap; }
+.adm .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
+@media (max-width: 1100px) { .adm .cols { grid-template-columns: minmax(0, 1fr); } }
+.techtag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--cap); background: var(--cap-soft); border-radius: var(--r-sm); padding: 0 7px; white-space: nowrap; }
+
+@media print {
+  @page { margin: 12mm; }
+  html, body { height: auto; background: var(--surface); }
+  .app { display: block; height: auto; }
+  .bar, .mapwrap, .rolebar, .hacts, .csv, .info, .ghost, .toast, .ctip { display: none !important; }
+  .dash { overflow: visible; }
+  .wrap { max-width: none; padding: 0; }
+  .panel, .tile, .brief, tr { break-inside: avoid; }
+  .panel, .tile, .brief { box-shadow: none; }
+  .tscroll { overflow: visible; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+@media (max-width: 1360px) { .who b, .brand span { display: none; } }
+@media (max-width: 1100px) {
+  .g-charts, .g-movers { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:nth-child(n) { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .stat:nth-child(2n+1) { border-left: 0; }
+  .stat:nth-child(-n+2) { border-top: 0; }
+}
+@media (max-width: 760px) {
+  .mapwrap:has(.drawer:not([hidden])) .side { display: none; }
+  .side { top: 8px; left: 8px; right: 8px; width: auto; bottom: auto; max-height: calc(100% - 96px); }
+  .side:not(.open) .plist { display: none; }
+  .mob { display: inline-block; }
+  .mapwrap:has(.side.open) .mapseg, .mapwrap:has(.side.open) .legend { display: none; }
+  .bar { gap: 8px; }
+  .ctrls { order: 5; display: flex; gap: 8px; overflow-x: auto; flex-basis: 100%; scrollbar-width: none; }
+  .search { order: 9; max-width: none; flex-basis: 100%; margin-left: 0; }
+  .brand span, .who b, .who .rolechip { display: none; }
+  .bar { padding: 8px 12px; }
+  .bar .ghost, .tabs-main button { min-height: 32px; padding: 4px 8px; font-size: 13px; }
+  .bar .theme { width: 32px; }
+  .who { margin-left: auto; }
+  .wrap { padding: 16px 12px 32px; }
+  .tiles { grid-template-columns: minmax(0, 1fr); }
+  .stat { padding: 12px 14px; }
+  .stat dd { font-size: 20px; } .stat.lead dd { font-size: 24px; }
+  .card { padding: 10px 12px; }
+  .card .hint { display: none; }
+  .legend { left: 8px; bottom: 8px; }
+  .drawer { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  .gate .bar-load i { animation: none; width: 100%; opacity: .5; }
+}
+</style>
+<style>/*__LEAFLET_CSS__*/</style>
+</head>
+<body>
+<noscript><p style="padding:24px">หน้านี้ต้องเปิด JavaScript เพื่อแสดงตัวเลขและแผนที่</p></noscript>
+<div class="ctip" id="ctip" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<main class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-top"><div class="brand"><b>BMA West</b><span>ภาพรวม FTTH</span></div><button class="ghost sm theme" id="gateTheme" type="button" aria-label="สลับโหมดมืด / สว่าง"></button></div>
+    <h1>เข้าสู่ระบบด้วย Gmail</h1>
+    <p>ใช้บัญชีที่ผู้ดูแลเพิ่มไว้ในรายชื่อผู้ใช้ แล้วจะเห็นเฉพาะพื้นที่ที่คุณมีสิทธิ์</p>
+    <div id="gsiBtn"></div>
+    <div class="bar-load" aria-hidden="true"><i></i></div>
+    <p class="gate-status" id="gateStatus" role="status" aria-live="polite"></p>
+    <p class="gate-foot">ข้อมูลภายในบริษัท ห้ามส่งต่อหรือบันทึกหน้าจอออกนอกทีม</p>
+  </div>
+</main>
+<div class="app" id="app" hidden>
+  <header class="bar">
+    <div class="brand"><b>BMA West</b><span>ภาพรวม FTTH</span></div>
+    <div class="tabs-main" role="tablist" aria-label="มุมมอง">
+      <button role="tab" id="tab-dash" data-tab="dash" aria-controls="dash">แดชบอร์ด</button>
+      <button role="tab" id="tab-map" data-tab="map" aria-controls="mapView">แผนที่</button>
+    </div>
+    <div class="ctrls"><div class="seg" role="group" aria-label="ชุดข้อมูล" id="dsSeg">
+      <button data-ds="all" title="หมู่บ้านและอาคารรวมกัน">ภาพรวม</button>
+      <button data-ds="hpb">Happy Block</button>
+      <button data-ds="village">หมู่บ้าน</button>
+      <button data-ds="building">อาคาร</button>
+    </div>
+    <div class="seg" role="group" aria-label="ช่วงเวลาเปรียบเทียบ" id="perSeg">
+      <button data-p="wow">WoW</button>
+      <button data-p="mom">MoM</button>
+      <button data-p="m3">3 เดือน</button>
+      <button data-p="ytd">YTD</button>
+    </div></div>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" placeholder="ค้นหา PBH, อำเภอ, ตำบล, หมู่บ้าน, อาคาร, Happy Block" aria-label="ค้นหา" aria-controls="results" aria-expanded="false" role="combobox">
+      <div class="results" id="results" role="listbox" hidden></div>
+    </div>
+    <div class="who" id="who"></div><div id="gsiSlot"></div>
+    <button class="ghost theme" id="themeBtn" type="button" aria-label="สลับโหมดมืด / สว่าง"></button>
+  </header>
+
+  <main class="view dash" id="dash" role="tabpanel" aria-labelledby="tab-dash"><div class="wrap" id="dashBody"></div></main>
+
+  <section class="view mapwrap" id="mapView" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <div id="map"></div>
+    <div class="side" id="side"><div class="card" id="card"></div><section class="plist" id="plist" aria-label="จุดในหน้าจอ"></section></div>
+    <div class="legend" id="legend"></div>
+    <div class="mapseg"><div class="seg" role="group" aria-label="สีของจุด" id="colorSeg">
+      <button data-c="delta">Net add</button><button data-c="share">True share</button><button data-c="util">Port util</button><button data-c="churn">Churn</button><button data-c="free">Port ว่าง</button>
+    </div></div>
+    <div class="offline" id="offline" hidden>โหลดแผนที่ฐานไม่ได้ (ออฟไลน์?) จุดข้อมูลและขอบเขตยังใช้ได้</div>
+    <aside class="drawer" id="drawer" hidden aria-label="รายละเอียด"></aside>
+  </section>
+</div>
+<script>/*__LEAFLET_JS__*/</script>
+<script>/*__DATA__*/</script>
+<script>/*__BOUNDS__*/</script>
+<script>
+"use strict";
+// Everything below runs once the data is here: embedded (local preview) or fetched after sign-in (see start at the end).
+// ME.role decides the views; the server already sent only what that role may see.
+function boot(D, B, ME) {
+const ROLE = ME.role, ALL = ["ADMIN", "RH", "RO"].includes(ROLE), SALE = ROLE === "SALE", LOCK = ALL ? null : ME.pbh;
+const VIEWS = ALL ? ["rh", "pbh", "sales"] : SALE ? ["sale"] : ["pbh", "sales"];
+// Rolling window: YTD counts from the December before the latest month, share change from January of the latest year.
+const ytdBase = ms => ms.indexOf(`Dec ${String(+String(ms.at(-1)).slice(-2) - 1).padStart(2, "0")}`);
+const SH0 = "Jan-" + String(D.hpb.meta.shareMonths.at(-1)).slice(-2);
+const DS = { hpb: "Happy Block", village: "หมู่บ้าน", building: "อาคาร", all: "หมู่บ้านและอาคาร" };
+const SIZE_LABEL = { hpb: "HH", village: "บ้านทั้งหมด", building: "ห้อง (unit)" };
+const KIND_LABEL = { hpb: "ประเภท", village: "สถานะ", building: "ประเภทอาคาร" };
+const PER = { wow: "WoW", mom: "MoM", m3: "3 เดือน", ytd: "YTD" };
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = n => n == null || Number.isNaN(n) ? "–" : Math.round(n).toLocaleString("en-US");
+const pct = (n, d = 1) => n == null || !Number.isFinite(n) ? "–" : (n * 100).toFixed(d) + "%";
+const sgn = n => n == null ? "–" : (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const cls = n => n == null ? "flat" : n > 0 ? "up" : n < 0 ? "down" : "flat";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const pbhShort = i => (D.pbhShort && D.pbhShort[i]) || D.pbhs[i].split(" : ")[1] || D.pbhs[i];
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+// AIS and 3BB are one group now; the source still tags 3BB's fibre as "Fiber3".
+const winName = w => !w ? null : /AIS|3BB|Fiber3/i.test(w) ? "AIS+3BB" : /TRUE/i.test(w) ? "True" : w;
+
+// ---------- data ----------
+const LAYERS = {};
+for (const key of ["hpb", "village", "building"]) {
+  const L = D[key], months = L.meta.months, dec = ytdBase(months);
+  const rows = L.rows.map(r => {
+    const s = r[11] || [], last = s.length - 1;
+    const d = (a, b) => (s[a] != null && s[b] != null) ? s[a] - s[b] : null;
+    const ook = r[18] || [0, 0, 0, 0, 0];
+    const o = {
+      ds: key, id: r[0], name: r[1] || r[0], pbh: r[2], dist: r[3], sub: r[4], lat: r[5], lng: r[6], kind: r[7],
+      size: r[8], port: r[9], av: r[10], s, churn: r[15], fault: r[16], shareTrend: r[19], nc: r[20], win: winName(r[21]), grade: r[22],
+      tech: r[25], dlAvg: r[26], dlMax: r[27], fttcPort: r[28], fttcAv: r[29],
+      act: r[30] ?? s[last] ?? null, ot: ook[0], oa: ook[1] + ook[2], on: ook[3], otot: ook[0] + ook[4], endY26: r[23], saleGrade: r[24],
+    };
+    o.dl = { wow: r[12], mom: key === "hpb" && r[13] != null ? r[13] : d(last, last - 1), m3: key === "hpb" && r[14] != null ? r[14] : d(last, last - 3), ytd: dec >= 0 ? d(last, dec) : null };
+    o.util = o.port ? (o.act ?? 0) / o.port : null;
+    o.churnRate = o.act ? (o.churn ?? 0) / o.act : null;
+    o.faultRate = o.act ? (o.fault ?? 0) / o.act : null;
+    const jan = key === "hpb" ? L.meta.shareMonths.indexOf(SH0) : -1;
+    o.shareChg = jan >= 0 && o.shareTrend && o.shareTrend.at(-1) != null && o.shareTrend[jan] != null ? o.shareTrend.at(-1) - o.shareTrend[jan] : null;
+    return o;
+  });
+  LAYERS[key] = { rows, months, meta: L.meta, hasWow: rows.some(o => o.dl.wow != null) };
+}
+// Overview = villages + buildings on the months both files have (they end in different months), so totals stay
+// like-for-like. Rows keep their own ds, so a click still opens the village or building itself.
+// Mirrors region_aggs("all") in sync/push.py.
+{
+  const V = LAYERS.village, Bd = LAYERS.building, months = V.months.filter(m => Bd.months.includes(m)), dec = ytdBase(months);
+  const rows = [V, Bd].flatMap(L => { const idx = months.map(m => L.months.indexOf(m)); return L.rows.map(o => {
+    const s = o.s.length ? idx.map(i => o.s[i] ?? null) : [], last = s.length - 1, d = (a, b) => s[a] != null && s[b] != null ? s[a] - s[b] : null;
+    const act = s.length ? s[last] : o.act;
+    return { ...o, s, act, dl: { wow: null, mom: d(last, last - 1), m3: d(last, last - 3), ytd: dec >= 0 ? d(last, dec) : null },
+      util: o.port ? (act ?? 0) / o.port : null, churnRate: act ? (o.churn ?? 0) / act : null, faultRate: act ? (o.fault ?? 0) / act : null };
+  }); });
+  LAYERS.all = { rows, months, meta: { months, combined: true }, hasWow: false };
+}
+const SOURCES = ["hpb", "village", "building"]; // the real files, for "data as of"
+
+// ---------- state (lives in the URL hash) ----------
+const S = { c: "delta", role: "rh", tab: "dash", ds: "hpb", p: "mom", pbh: null, dist: null, sub: null, sel: null, sort: "act", dir: -1, f: "all", g: "", cmp: null, me: null };
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("tab") === "map") S.tab = "map";
+  if (VIEWS.includes(h.get("role"))) S.role = h.get("role");
+  if (DS[h.get("ds")]) S.ds = h.get("ds");
+  if (PER[h.get("p")]) S.p = h.get("p");
+  if (["delta", "share", "util", "churn", "free"].includes(h.get("c"))) S.c = h.get("c");
+  S.pbh = h.has("pbh") ? +h.get("pbh") : null;
+  S.dist = h.get("dist"); S.sub = h.get("sub"); S.sel = h.get("sel");
+  if (["down", "up"].includes(h.get("f"))) S.f = h.get("f");
+  if (["H", "L"].includes(h.get("g"))) S.g = h.get("g");
+  if (h.get("cmp")) { const k = h.get("cmp").split("~"); if (k.length === 2) S.cmp = k; }
+  if (S.p === "wow" && !LAYERS[S.ds].hasWow) S.p = "mom";
+  clampState();
+}
+// the hash is only a bookmark: a role never gets a view or area it may not see
+function clampState() {
+  if (!VIEWS.includes(S.role)) S.role = VIEWS[0];
+  if (S.pbh != null && !D.pbhs[S.pbh]) S.pbh = null;
+  if (LOCK != null) S.pbh = LOCK;
+  if (SALE) { S.f = "all"; S.g = ""; S.cmp = null; if (!["util", "free"].includes(S.c)) S.c = "free"; }
+}
+function writeHash() {
+  const h = new URLSearchParams({ role: S.role, tab: S.tab, ds: S.ds, p: S.p, c: S.c });
+  if (S.pbh != null) h.set("pbh", S.pbh);
+  if (S.dist) h.set("dist", S.dist);
+  if (S.sub) h.set("sub", S.sub);
+  if (S.sel) h.set("sel", S.sel);
+  if (S.f !== "all") h.set("f", S.f);
+  if (S.g) h.set("g", S.g);
+  if (S.cmp) h.set("cmp", S.cmp.join("~"));
+  history.replaceState(null, "", "#" + h);
+}
+const inScope = o => (S.pbh == null || o.pbh === S.pbh) && (!S.dist || o.dist === S.dist) && (!S.sub || o.sub === S.sub);
+const scopeName = () => S.sub ? "ต." + S.sub : S.dist ? "อ." + S.dist : S.pbh != null ? D.pbhs[S.pbh] : "BMA West ทั้งภาค";
+
+function agg(rows) {
+  const a = { n: rows.length, act: 0, port: 0, actP: 0, av: 0, churn: 0, fault: 0, ot: 0, oa: 0, on: 0, otot: 0, up: 0, down: 0, dl: { wow: null, mom: null, m3: null, ytd: null } };
+  for (const o of rows) {
+    a.act += o.act ?? 0;
+    if (o.port) { a.port += o.port; a.actP += o.act ?? 0; }
+    a.av += o.av ?? 0; a.churn += o.churn ?? 0; a.fault += o.fault ?? 0;
+    a.ot += o.ot; a.oa += o.oa; a.on += o.on; a.otot += o.otot;
+    for (const k in a.dl) if (o.dl[k] != null) a.dl[k] = (a.dl[k] ?? 0) + o.dl[k];
+    const v = o.dl[S.p]; if (v > 0) a.up++; else if (v < 0) a.down++;
+  }
+  return finishAgg(a);
+}
+function finishAgg(a) {
+  a.util = a.port ? a.actP / a.port : null;
+  a.share = a.otot ? a.ot / a.otot : null;
+  a.shareAis = a.otot ? a.oa / a.otot : null;
+  a.churnRate = a.act ? a.churn / a.act : null;
+  a.faultRate = a.act ? a.fault / a.act : null;
+  return a;
+}
+// PBH totals: from the rows when this user has every PBH, otherwise from the server's per-PBH sums (no places)
+function pbhGroups(ds) {
+  if (ALL || !D.region) return groupBy(LAYERS[ds].rows, o => o.pbh);
+  return D.region[ds].map((a, k) => ({ k, rows: [], a: finishAgg({ ...a, dl: { ...a.dl } }) }));
+}
+function regionAgg(ds) {
+  if (ALL || !D.region) return agg(LAYERS[ds].rows);
+  const t = { n: 0, act: 0, port: 0, actP: 0, av: 0, churn: 0, fault: 0, ot: 0, oa: 0, on: 0, otot: 0, dl: {} };
+  for (const a of D.region[ds]) for (const k in t) if (k !== "dl") t[k] += a[k];
+  return finishAgg(t);
+}
+// A month missing from the source (e.g. HPB Jan 26) shows as null; the next month counts from the last known value.
+function monthly(rows, n) {
+  const gaps = new Set(LAYERS[rows[0]?.ds]?.meta.gaps || []), months = LAYERS[rows[0]?.ds]?.months || [];
+  const net = Array(n - 1).fill(0).map((_, k) => gaps.has(months[k + 1]) ? null : 0);
+  const tot = Array(n).fill(0).map((_, k) => gaps.has(months[k]) ? null : 0);
+  for (const o of rows) {
+    let prev = null;
+    for (let k = 0; k < n; k++) {
+      const v = o.s[k];
+      if (v == null) continue;
+      if (tot[k] != null) tot[k] += v;
+      if (k && prev != null && net[k - 1] != null) net[k - 1] += v - prev;
+      prev = v;
+    }
+  }
+  return { net, tot };
+}
+
+// ---------- charts (inline SVG) ----------
+const pctPt = v => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v * 100).toFixed(1) + " pt";
+const compact = n => n == null ? "–" : Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(2) + "M" : Math.abs(n) >= 1e4 ? (n / 1e3).toFixed(0) + "k" : Math.abs(n) >= 1e3 ? (n / 1e3).toFixed(1) + "k" : String(Math.round(n));
+// data-tip holds the tooltip text; one shared floating tooltip reads it on hover and keyboard focus
+const tipAttr = t => `data-tip="${esc(t)}" tabindex="0"`;
+function barChart(vals, labels, W = 360, H = 120) {
+  const pad = 18, bw = W / vals.length;
+  const ok = vals.filter(v => v != null), hi = Math.max(0, ...ok), lo = Math.min(0, ...ok), span = (hi - lo) || 1, inner = H - pad - 16 - (lo < 0 ? 12 : 0), zero = 12 + hi / span * inner;
+  let g = `<line class="axis" x1="0" x2="${W}" y1="${zero}" y2="${zero}"/>`;
+  vals.forEach((v, i) => {
+    if (v == null) {
+      g += `<text x="${i * bw + bw / 2}" y="${zero - 4}" text-anchor="middle">–</text><text x="${i * bw + bw / 2}" y="${H - 2}" text-anchor="middle">${labels[i].split(/[ -]/)[0]}</text>`;
+      g += `<rect class="hit" x="${i * bw}" y="0" width="${bw}" height="${H - pad}" ${tipAttr(`${labels[i]}|ไม่มีข้อมูล|ไฟล์ต้นทางไม่ได้อัปเดตเดือนนี้`)}/>`;
+      return;
+    }
+    const h = Math.abs(v) / span * inner, x = i * bw + bw * .2, w = bw * .6;
+    g += `<rect class="${v >= 0 ? "bar-up" : "bar-down"}" x="${x}" y="${v >= 0 ? zero - h : zero}" width="${w}" height="${Math.max(h, 1)}" rx="2"/>`;
+    g += `<text x="${i * bw + bw / 2}" y="${v >= 0 ? zero - h - 3 : zero + h + 11}" text-anchor="middle">${compact(v)}</text>`;
+    g += `<text x="${i * bw + bw / 2}" y="${H - 2}" text-anchor="middle">${labels[i].split(/[ -]/)[0]}</text>`;
+    g += `<rect class="hit" x="${i * bw}" y="0" width="${bw}" height="${H - pad}" ${tipAttr(`${labels[i]}|${sgn(v)}|${v > 0 ? "เพิ่มขึ้น" : v < 0 ? "ลดลง" : "ทรงตัว"}`)}/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟแท่งรายเดือน ${labels[0]} ถึง ${labels.at(-1)}">${g}</svg>`;
+}
+function lineChart(vals, labels, f = fmt, W = 360, H = 120) {
+  const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
+  if (pts.length < 2) return `<p class="empty">ยังไม่มีข้อมูลรายเดือนพอจะวาดกราฟ</p>`;
+  const padL = 50, padB = 18, padT = 16, vmin = Math.min(...pts.map(p => p[1])), vmax = Math.max(...pts.map(p => p[1]));
+  // round tick steps (1/2/5 x 10^n) so neighbouring labels never repeat
+  const raw = (vmax - vmin || Math.abs(vmax) * .02 || 1) / 2, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map(k => k * mag).find(x => x >= raw);
+  const lo = Math.floor(vmin / step) * step, hi = Math.ceil(vmax / step) * step, span = hi - lo || step;
+  const ticks = []; for (let t = lo; t <= hi + step / 2; t += step) ticks.push(t);
+  const X = i => padL + i / (vals.length - 1) * (W - padL - 30), Y = v => padT + (1 - (v - lo) / span) * (H - padB - padT - 4);
+  const isPct = f(.5).includes("%");
+  const dec = isPct ? Math.max(0, -Math.floor(Math.log10(step * 100))) : (Math.abs(hi) >= 1e3 ? Math.max(0, -Math.floor(Math.log10(step / 1e3))) : 0);
+  const axis = v => isPct ? (v * 100).toFixed(dec) + "%" : Math.abs(hi) >= 1e3 ? (v / 1e3).toFixed(dec) + "k" : String(Math.round(v));
+  let g = "";
+  for (const t of ticks) g += `<line class="grid" x1="${padL}" x2="${W - 26}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${padL - 6}" y="${Y(t) + 4}" text-anchor="end">${axis(t)}</text>`;
+  const d = pts.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  g += `<path class="area" d="${d} L${X(pts.at(-1)[0])} ${H - padB} L${X(pts[0][0])} ${H - padB} Z"/><path class="ln" d="${d}"/>`;
+  g += pts.map(p => `<circle class="dot" cx="${X(p[0])}" cy="${Y(p[1])}" r="2.6"/>`).join("");
+  const last = pts.at(-1);
+  g += `<text class="endlbl" x="${X(last[0]) + 6}" y="${Y(last[1]) - 7}" text-anchor="end">${f(last[1])}</text>`;
+  const bw = (W - padL - 30) / (vals.length - 1);
+  vals.forEach((v, i) => {
+    if (i === 0 || i === vals.length - 1 || i % 3 === 0) g += `<text x="${X(i)}" y="${H - 2}" text-anchor="middle">${labels[i]}</text>`;
+    const prev = vals[i - 1], ch = v != null && prev != null ? (isPct ? pctPt(v - prev) : sgn(v - prev)) : "";
+    g += `<rect class="hit" x="${X(i) - bw / 2}" y="0" width="${bw}" height="${H - padB}" ${tipAttr(`${labels[i]}|${f(v)}|${ch ? "จากเดือนก่อน " + ch : ""}`)}/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟเส้น ${labels[0]} ${f(vals[0])} ถึง ${labels.at(-1)} ${f(vals.at(-1))}">${g}</svg>`;
+}
+function shareBlock(t, a, n, tot) {
+  if (!tot) return `<p class="empty">ไม่มีผลทดสอบ OOKLA ในพื้นที่นี้</p>`;
+  const ops = [["true", "True", t], ["ais", "AIS+3BB", a], ["nt", "NT", n]];
+  return `<div class="shares" role="img" aria-label="ส่วนแบ่งตลาดตามผล OOKLA">${ops.map(([k, , v]) => `<i class="op-${k}" style="flex:${v}"></i>`).join("")}</div>
+    <div class="legend-row">${ops.map(([k, nm, v]) => `<span class="op-${k}">${nm} <b class="num">${pct(v / tot, 1)}</b></span>`).join("")}</div>`;
+}
+
+// ---------- dashboard tab ----------
+const ROLES = {
+  rh: ["ผู้บริหารภาค", "ภาพรวมทุก PBH ใครโต ใครลด ต้องจับตาที่ไหน"],
+  pbh: ["PBH", "พื้นที่ของฉันเทียบ PBH อื่น อำเภอ ตำบลไหนต้องเร่ง"],
+  sales: ["ฝ่ายขาย", "ขายที่ไหนดี ต้องรักษาลูกค้าที่ไหน"],
+};
+function crumbList() {
+  const c = LOCK == null ? [["BMA West", () => setScope(null, null, null)]] : [];
+  if (S.pbh != null) c.push([pbhShort(S.pbh), () => setScope(S.pbh, null, null)]);
+  if (S.dist) c.push(["อ." + S.dist, () => setScope(S.pbh, S.dist, null)]);
+  if (S.sub) c.push(["ต." + S.sub, () => {}]);
+  return c;
+}
+const crumbHtml = c => c.length < 2 ? "" : `<nav class="crumbs" aria-label="ระดับพื้นที่">${c.map((x, i) => (i ? `<span class="sep">/</span>` : "") + (i < c.length - 1 ? `<button data-crumb="${i}">${esc(x[0])}</button>` : `<span>${esc(x[0])}</span>`)).join("")}</nav>`;
+function bindCrumbs(el, c) { el.querySelectorAll("[data-crumb]").forEach(b => b.onclick = () => c[+b.dataset.crumb][1]()); }
+
+// small colour helpers
+const pill = v => `<span class="pill ${cls(v)}">${sgn(v)}</span>`;
+const dbar = (f, c) => f == null ? "" : `<span class="dbar" aria-hidden="true"><i style="width:${Math.max(2, Math.min(1, f) * 100)}%;--c:var(${c})"></i></span>`;
+const shareTxt = x => x.otot ? `${pct(x.ot / x.otot, 0)} / ${pct(x.oa / x.otot, 0)}` : "–";
+const sbar = x => !x.otot ? "" : `<span class="sbar" aria-hidden="true"><i style="flex:${x.ot};--c:var(--true-c)"></i><i style="flex:${x.oa};--c:var(--comp)"></i><i style="flex:${x.on};--c:var(--op-nt)"></i></span>`;
+const heatBg = (v, max) => { if (!v) return "background:var(--surface-2);color:var(--ink-3)"; const f = Math.min(1, Math.abs(v) / max); return `background:color-mix(in srgb, var(${v > 0 ? "--mark-up" : "--mark-down"}) ${Math.round(14 + 66 * f)}%, var(--surface));color:${v < 0 && f > .5 ? "#fff" : "var(--ink)"}`; };
+// Happy Block names are often a whole list of places; show the first and how many more.
+function shortName(name) {
+  const parts = String(name).split(/\s*(?:,|_|\bBUILDING\s*:)\s*/).map(x => x.trim()).filter(Boolean);
+  return parts.length > 1 ? `${parts[0]} +${parts.length - 1} แห่ง` : String(name);
+}
+const grade = g => g ? `<span class="tag g-${esc(String(g)[0])}">${esc(g)}</span>` : "";
+
+function groupBy(rows, keyFn) {
+  const m = new Map();
+  for (const o of rows) { const k = keyFn(o); if (!m.has(k)) m.set(k, []); m.get(k).push(o); }
+  return [...m].map(([k, rs]) => ({ k, rows: rs, a: agg(rs) }));
+}
+const childKey = () => S.sub ? null : S.dist ? "sub" : S.pbh != null ? "dist" : "pbh";
+const childLabel = { pbh: "PBH", dist: "อำเภอ / เขต", sub: "ตำบล / แขวง" };
+const childName = (key, k) => key === "pbh" ? pbhShort(k) : k;
+const drillTo = (key, k) => key === "pbh" ? [+k, null, null] : key === "dist" ? [S.pbh, k, null] : [S.pbh, S.dist, k];
+// True share over the HPB snapshots, weighted by each block's tester count (blocks only carry a ratio per snapshot)
+function shareSeries(rows) {
+  const n = D.hpb.meta.shareMonths.length, num = Array(n).fill(0), den = Array(n).fill(0);
+  for (const o of rows) if (o.shareTrend && o.otot) o.shareTrend.forEach((v, i) => { if (v != null) { num[i] += v * o.otot; den[i] += o.otot; } });
+  return num.map((v, i) => den[i] ? v / den[i] : null);
+}
+const JAN = D.hpb.meta.shareMonths.indexOf(SH0);
+const gapNote = () => (LAYERS[S.ds].meta.gaps || []).length ? `<p class="note">${LAYERS[S.ds].meta.gaps.join(", ")}: ไฟล์ RM2 ไม่ได้อัปเดตยอดเดือนนี้ (เท่ากับเดือนก่อนทุก block) จึงแสดง "–" และเดือนถัดไปนับรวมสองเดือน</p>` : "";
+
+// ---------- how each number is computed (info tips) ----------
+const INFO = {
+  act: "ยอด FTTH active ของเดือนล่าสุดในไฟล์ รวมทุกจุดในพื้นที่ที่เลือก",
+  net: "ผลต่างยอด active: MoM เทียบเดือนก่อน, 3 เดือน เทียบ 3 เดือนก่อน, YTD เทียบเดือน Dec ของปีก่อน. ข้อมูลเก็บย้อนหลัง 12 เดือน เดือนที่เก่ากว่าหลุดออกเองเมื่ออัปโหลดเดือนใหม่. นับเฉพาะจุดที่มีตัวเลขทั้งสองเดือน (like-for-like). Happy Block ใช้คอลัมน์ WOW / MOM / 3M ของไฟล์ RM2. WoW มาจากไฟล์รายสัปดาห์",
+  share: "นับจากจำนวนผลทดสอบความเร็ว OOKLA ไม่ใช่จำนวนลูกค้าจริง. AIS และ 3BB รวมเป็นกลุ่มเดียว. เส้นแนวโน้มมาจาก Happy Block ถ่วงน้ำหนักด้วยจำนวนผลทดสอบของแต่ละ block",
+  util: "Port util = active ÷ port ทั้งหมด คิดเฉพาะจุดที่มีข้อมูล port. Port ว่าง = port ที่ยังไม่มีลูกค้า",
+  churn: "Churn = ลูกค้ายกเลิกของเดือนล่าสุดในไฟล์ (สมัครใจ + ไม่สมัครใจ) ÷ active. Fault = จำนวน fault ÷ active",
+  speed: "ความเร็วดาวน์โหลดจากผลทดสอบ OOKLA ของลูกค้า True ในจุดนั้น (Mbps) ค่าในการ์ดเป็นค่าเฉลี่ยของจุดที่มีผลทดสอบ ไม่ใช่ความเร็วแพ็กเกจ",
+  fttc: "FTTC = ใช้สายทองแดงช่วงสุดท้ายจากตู้ ความเร็วสูงสุดต่ำกว่า FTTH. นับเฉพาะหมู่บ้านและอาคารที่ไฟล์มีจำนวน port FTTC",
+  opp: "คะแนน = port ว่าง × ส่วนแบ่งของคู่แข่ง (AIS+3BB และ NT) ตามผล OOKLA. เป็นการจัดอันดับคร่าว ๆ เพื่อเริ่มต้น ไม่ใช่โมเดลทำนาย. ไม่รวมหมู่บ้านที่สถานะปิด",
+};
+const info = k => `<button class="info" type="button" data-info="${esc(INFO[k])}" aria-label="วิธีคำนวณ">i</button>`;
+
+// ---------- links inside sentences ----------
+const lnkArea = (arr, text) => `<button class="lnk" type="button" data-area="${esc(JSON.stringify(arr))}">${esc(text)}</button>`;
+const lnkSel = o => `<button class="lnk" type="button" data-sel-btn="${o.ds}:${esc(o.id)}" title="${esc(o.name)}">${esc(shortName(o.name))}</button>`;
+
+// ---------- how fresh each source is ----------
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monIdx = m => { const x = /([A-Za-z]{3})\D*(\d{2})/.exec(m || ""); return x ? +x[2] * 12 + MON.indexOf(x[1]) : -1; };
+function freshness() {
+  const newest = Math.max(...SOURCES.map(k => monIdx(LAYERS[k].months.at(-1))));
+  const chip = (k, txt, last) => `<span class="${k === S.ds || (S.ds === "all" && k !== "hpb") ? "on" : monIdx(last) < newest ? "old" : ""}" title="${monIdx(last) < newest ? "เก่ากว่าแหล่งอื่น" : ""}">${txt}</span>`;
+  return `<div class="fresh" aria-label="ข้อมูลล่าสุดของแต่ละแหล่ง">${SOURCES.map(k => [k, LAYERS[k]]).map(([k, L]) => chip(k, `${DS[k]} ถึง ${L.months.at(-1)}${L.meta.week ? `, สัปดาห์ ${L.meta.week}` : ""}`, L.months.at(-1))).join("")}${SALE ? "" : `<span>OOKLA share ถึง ${esc(D.hpb.meta.shareMonths.at(-1))}</span>`}</div>`;
+}
+
+// ---------- the summary: a few sentences that say what changed and where ----------
+const nextKey = k => k === "pbh" ? "dist" : k === "dist" ? "sub" : null;
+const arrOf = (k, v) => k === "pbh" ? [+v, null, null] : k === "dist" ? [S.pbh, v, null] : [S.pbh, S.dist, v];
+const nameOf = (k, v) => k === "pbh" ? pbhShort(v) : k === "dist" ? "อ." + v : "ต." + v;
+function brief(rows, a, key, groups) {
+  const p = S.p, out = [], dl = a.dl[p];
+  if (dl != null) out.push(`Net add ${PER[p]} <b class="${cls(dl)}">${sgn(dl)}</b>${a.act && a.act !== dl ? ` (${(dl / (a.act - dl) * 100).toFixed(2)}%)` : ""} จาก active <b>${fmt(a.act)}</b>, เพิ่มขึ้น ${fmt(a.up)} จุด ลดลง ${fmt(a.down)} จุด`);
+  else out.push(`${DS[S.ds]}ไม่มีตัวเลข ${PER[p]}`);
+  if (key && groups.length > 1) {
+    const ok = groups.filter(g => g.a.dl[p] != null).sort((x, y) => x.a.dl[p] - y.a.dl[p]), worst = ok[0], best = ok.at(-1);
+    if (worst && worst.a.dl[p] < 0) {
+      let s = `ลดลงมากสุด ${lnkArea(arrOf(key, worst.k), nameOf(key, worst.k))} <b class="down">${sgn(worst.a.dl[p])}</b>`;
+      const nk = nextKey(key);
+      if (nk) {
+        const sub = groupBy(worst.rows, o => o[nk]).filter(g => g.a.dl[p] < 0).sort((x, y) => x.a.dl[p] - y.a.dl[p])[0];
+        if (sub) s += ` ในนั้นลดมากสุดที่ ${lnkArea(nk === "dist" ? [+worst.k, sub.k, null] : [S.pbh, worst.k, sub.k], nameOf(nk, sub.k))} (${sgn(sub.a.dl[p])})`;
+      } else {
+        const o = worst.rows.filter(o => o.dl[p] < 0).sort((x, y) => x.dl[p] - y.dl[p])[0];
+        if (o) s += ` ในนั้นลดมากสุดที่ ${lnkSel(o)} (${sgn(o.dl[p])})`;
+      }
+      out.push(s);
+    }
+    if (best && best.a.dl[p] > 0) out.push(`โตมากสุด ${lnkArea(arrOf(key, best.k), nameOf(key, best.k))} <b class="up">${sgn(best.a.dl[p])}</b>`);
+  } else {
+    const ps = rows.filter(o => o.dl[p] != null).sort((x, y) => x.dl[p] - y.dl[p]);
+    if (ps[0] && ps[0].dl[p] < 0) out.push(`ลดลงมากสุด ${lnkSel(ps[0])} <b class="down">${sgn(ps[0].dl[p])}</b>`);
+    if (ps.at(-1) && ps.at(-1).dl[p] > 0) out.push(`เพิ่มขึ้นมากสุด ${lnkSel(ps.at(-1))} <b class="up">${sgn(ps.at(-1).dl[p])}</b>`);
+  }
+  const hrows = LAYERS.hpb.rows.filter(inScope), ss = shareSeries(hrows), chg = ss.at(-1) != null && ss[JAN] != null ? ss.at(-1) - ss[JAN] : null;
+  if (ss.at(-1) != null) {
+    let s = `True share <b>${pct(ss.at(-1))}</b>${chg != null ? ` <b class="${cls(chg)}">${pctPt(chg)}</b> ตั้งแต่ ${SH0}` : ""}`;
+    if (key) {
+      const lose = groupBy(hrows, o => o[key]).map(g => { const x = shareSeries(g.rows); return { k: g.k, c: x.at(-1) != null && x[JAN] != null ? x.at(-1) - x[JAN] : null, t: g.rows.reduce((t, o) => t + o.otot, 0) }; })
+        .filter(x => x.c != null && x.t >= 300).sort((x, y) => x.c - y.c)[0];
+      if (lose && lose.c < 0) s += `, ลดมากสุดที่ ${lnkArea(arrOf(key, lose.k), nameOf(key, lose.k))} (${pctPt(lose.c)})`;
+    }
+    out.push(s);
+  }
+  if (a.churnRate) {
+    const hot = subAreas(rows).filter(g => g.a.act >= 200 && g.a.churnRate > a.churnRate * 2).sort((x, y) => y.a.churnRate - x.a.churnRate);
+    out.push(`Churn เฉลี่ย <b>${pct(a.churnRate, 2)}</b> ต่อเดือน` + (hot.length ? `, ${hot.length} ตำบลสูงกว่าค่าเฉลี่ย 2 เท่า สูงสุด ${lnkArea([hot[0].o.pbh, hot[0].o.dist, hot[0].o.sub], "ต." + hot[0].o.sub)} (${pct(hot[0].a.churnRate, 2)})` : ", ไม่มีตำบลที่สูงกว่าค่าเฉลี่ย 2 เท่า"));
+  }
+  if (a.port) {
+    let s = `Port ว่าง <b>${fmt(a.av)}</b> (util ${pct(a.util, 0)})`;
+    if (key && groups.length > 1) { const m = [...groups].sort((x, y) => y.a.av - x.a.av)[0]; if (m.a.av > 0) s += `, มากสุดที่ ${lnkArea(arrOf(key, m.k), nameOf(key, m.k))} ${fmt(m.a.av)}`; }
+    out.push(s);
+  }
+  return `<section class="brief" aria-label="สรุป"><h2>สรุป ${PER[p]} <span>${DS[S.ds]} ถึง ${LAYERS[S.ds].months.at(-1)}, คลิกชื่อเพื่อเจาะลึก</span></h2><ul>${out.map(x => `<li>${x}</li>`).join("")}</ul></section>`;
+}
+
+// ---------- compare two areas ----------
+const AREAS = (() => {
+  const out = ALL ? [["r:", "BMA West ทั้งภาค", "ภาค"]] : [];
+  D.pbhs.forEach((_, i) => { if (ALL || i === LOCK) out.push(["p:" + i, pbhShort(i), "PBH"]); });
+  const seen = new Set();
+  for (const ds of ["hpb", "village", "building"]) for (const o of LAYERS[ds].rows) { const k = "d:" + o.pbh + "|" + o.dist; if (!seen.has(k)) { seen.add(k); out.push([k, "อ." + o.dist, pbhShort(o.pbh)]); } }
+  return out;
+})();
+const areaFilter = k => { if (k === "r:") return () => true; if (k.startsWith("p:")) { const p = +k.slice(2); return o => o.pbh === p; } const [p, d] = k.slice(2).split("|"); return o => o.pbh === +p && o.dist === d; };
+const areaLabel = k => { const x = AREAS.find(a => a[0] === k); return x ? (x[2] === "PBH" || x[2] === "ภาค" ? x[1] : `${x[1]} (${x[2]})`) : k; };
+function defaultCmp() {
+  if (S.pbh == null) { const g = groupBy(LAYERS[S.ds].rows, o => o.pbh).sort((x, y) => y.a.act - x.a.act); return ["p:" + g[0].k, "p:" + g[1].k]; }
+  if (S.dist) return ["d:" + S.pbh + "|" + S.dist, "p:" + S.pbh];
+  if (ALL) return ["p:" + S.pbh, "r:"];
+  const g = groupBy(LAYERS[S.ds].rows.filter(o => o.pbh === S.pbh), o => o.dist).sort((x, y) => y.a.act - x.a.act);
+  return ["d:" + S.pbh + "|" + g[0].k, "d:" + S.pbh + "|" + (g[1] || g[0]).k];
+}
+function compareView() {
+  const L = LAYERS[S.ds], n = L.months.length;
+  const side = k => { const rows = L.rows.filter(areaFilter(k)), hr = LAYERS.hpb.rows.filter(areaFilter(k)), ss = shareSeries(hr); return { k, rows, a: agg(rows), chg: ss.at(-1) != null && ss[JAN] != null ? ss.at(-1) - ss[JAN] : null }; };
+  const [A, Bx] = S.cmp.map(side);
+  const M = [
+    ["จุด", x => x.a.n, fmt, "n"], ["FTTH active", x => x.a.act, fmt, "n"],
+    [`Net add ${PER[S.p]}`, x => x.a.dl[S.p], sgn, "n"],
+    [`Net add ${PER[S.p]} (%)`, x => x.a.dl[S.p] != null && x.a.act ? x.a.dl[S.p] / (x.a.act - x.a.dl[S.p]) : null, v => pct(v, 2), "p"],
+    ["Port util", x => x.a.util, v => pct(v), "p"], ["Port ว่าง", x => x.a.av, fmt, "n"],
+    ["Churn ต่อเดือน", x => x.a.churnRate, v => pct(v, 2), "p"], ["Fault ต่อ active", x => x.a.faultRate, v => pct(v, 2), "p"],
+    ["True share (OOKLA)", x => x.a.share, v => pct(v), "p"], ["AIS+3BB share", x => x.a.shareAis, v => pct(v), "p"],
+    [`True share ตั้งแต่ ${SH0}`, x => x.chg, pctPt, "p"],
+  ];
+  const diff = (f, kind) => { const x = f(A), y = f(Bx); if (x == null || y == null) return "–"; return kind === "p" ? pctPt(x - y) : sgn(x - y); };
+  const opts = sel => { let html = "", grp = null; for (const [k, t, g] of AREAS) { const gn = g === "ภาค" || g === "PBH" ? g : "อำเภอ / เขต ใน " + g; if (gn !== grp) { html += (grp ? "</optgroup>" : "") + `<optgroup label="${esc(gn)}">`; grp = gn; } html += `<option value="${esc(k)}" ${k === sel ? "selected" : ""}>${esc(t)}</option>`; } return html + "</optgroup>"; };
+  const nets = [A, Bx].map(x => monthly(x.rows.length ? x.rows : [{ ds: S.ds, s: [] }], n).net);
+  return `<section class="panel mt cmp" aria-label="เปรียบเทียบพื้นที่"><h2>เปรียบเทียบพื้นที่ <span>${DS[S.ds]}, ${PER[S.p]} <button class="ghost sm" id="cmpClose" type="button">ปิด</button></span></h2>
+    <div class="cmpsel"><label>พื้นที่ A<select data-cmp="0">${opts(S.cmp[0])}</select></label><label>พื้นที่ B<select data-cmp="1">${opts(S.cmp[1])}</select></label></div>
+    <div class="tscroll"><table><thead><tr><th></th><th>${esc(areaLabel(A.k))}</th><th>${esc(areaLabel(Bx.k))}</th><th>A − B</th></tr></thead><tbody>
+      ${M.map(([t, f, fm, kind]) => `<tr><td>${t}</td><td class="num"><b>${fm(f(A))}</b></td><td class="num"><b>${fm(f(Bx))}</b></td><td class="num flat">${diff(f, kind)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="grid g-movers">${[A, Bx].map((x, i) => `<div class="chart"><h3>Net add รายเดือน: ${esc(areaLabel(x.k))}</h3>${barChart(nets[i], L.months.slice(1), 560, 200)}</div>`).join("")}</div>
+  </section>`;
+}
+
+// ---------- download any table as CSV (opens in Excel, Thai kept) ----------
+function downloadCsv(table, title) {
+  const rows = [...table.rows].map(tr => [...tr.cells].map(td => { const c = td.cloneNode(true); c.querySelectorAll("button:not(.lnk), .sbar, .dbar").forEach(b => b.remove()); const v = c.innerText.replace(/\s+/g, " ").trim(); return /^[=+\-@]/.test(v) && !/^[+\-−]?[\d.,]+%?$/.test(v) ? "'" + v : v; }));
+  const keep = rows[0].map((_, i) => rows.some(r => r[i])); // drop empty button columns
+  const csv = rows.map(r => r.filter((_, i) => keep[i]).map(v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `BMA West ${scopeName().replace(/[\\/:*?"<>|]/g, "")} ${title}.csv`.replace(/\s+/g, " ");
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function addCsvButtons(el) {
+  el.querySelectorAll(".panel").forEach(p => {
+    const t = p.querySelector("table"), h = p.querySelector("h2"); if (!t || !h) return;
+    const b = document.createElement("button");
+    b.className = "ghost sm csv"; b.type = "button"; b.textContent = "CSV";
+    b.setAttribute("aria-label", "ดาวน์โหลดตารางนี้เป็น CSV");
+    const title = (h.firstChild.textContent || h.textContent).trim();
+    b.onclick = () => downloadCsv(t, title);
+    ([...h.querySelectorAll(":scope > span")].at(-1) || h).append(b);
+  });
+}
+
+// ---------- my location (sales: nearest first); never stored or sent anywhere ----------
+const distKm = (a, o) => { const r = Math.PI / 180, dLa = (o.lat - a[0]) * r, dLo = (o.lng - a[1]) * r, h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(o.lat * r) * Math.sin(dLo / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+const km = d => d < 1 ? Math.round(d * 1000) + " ม." : d.toFixed(1) + " กม.";
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4000); }
+function toggleMe() {
+  if (S.me) { S.me = null; render(); return; }
+  if (!navigator.geolocation) { toast("เบราว์เซอร์นี้หาตำแหน่งไม่ได้"); return; }
+  toast("กำลังหาตำแหน่ง…");
+  navigator.geolocation.getCurrentPosition(p => {
+    S.me = [p.coords.latitude, p.coords.longitude]; $("#toast").hidden = true; render();
+    if (S.tab === "map") map.flyTo(S.me, 15, { duration: reduced() ? 0 : .6 });
+  }, () => toast("หาตำแหน่งไม่ได้ ตรวจสอบว่าอนุญาตให้เบราว์เซอร์ใช้ตำแหน่งแล้ว"), { enableHighAccuracy: true, timeout: 10000 });
+}
+
+function spark(vals, labels, f = fmt) {
+  const W = 200, H = 34, pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
+  if (pts.length < 2) return "";
+  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), span = hi - lo || 1;
+  const X = i => 2 + i / (vals.length - 1) * (W - 6), Y = v => 3 + (1 - (v - lo) / span) * (H - 6);
+  const last = pts.at(-1), bw = W / vals.length;
+  return `<div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="แนวโน้ม ${labels[0]} ถึง ${labels.at(-1)}"><path class="ln" vector-effect="non-scaling-stroke" d="${pts.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ")}"/><circle class="dot" cx="${X(last[0])}" cy="${Y(last[1])}" r="2.5"/>${vals.map((v, i) => `<rect class="hit" x="${i * bw}" y="0" width="${bw}" height="${H}" ${tipAttr(`${labels[i]}|${v == null ? "ไม่มีข้อมูล" : f(v)}|`)}/>`).join("")}</svg></div>`;
+}
+function kpiTiles(a, rows, rank) {
+  const L = LAYERS[S.ds], dl = a.dl[S.p], m = monthly(rows, L.months.length), ss = shareSeries(LAYERS.hpb.rows.filter(inScope));
+  const chg = ss.at(-1) != null && ss[JAN] != null ? ss.at(-1) - ss[JAN] : null;
+  // scoped: difference vs the region; region: the PBH range
+  const reg = regionAgg(S.ds), pb = pbhGroups(S.ds);
+  const cmp = (v, k, badUp) => {
+    if (v == null) return "";
+    if (S.pbh != null) { const d = v - reg[k]; const c = Math.abs(d) < .0005 ? "flat" : (d > 0) === badUp ? "down" : "up"; return `<span>เทียบทั้งภาค <span class="pill ${c}">${pctPt(d)}</span></span>`; }
+    const xs = pb.map(g => g.a[k]).filter(x => x != null);
+    return `<span>PBH ต่ำสุด <b>${pct(Math.min(...xs), k === "util" ? 0 : 2)}</b></span><span>สูงสุด <b>${pct(Math.max(...xs), k === "util" ? 0 : 2)}</b></span>`;
+  };
+  const rk = k => rank && rank[k] ? `<em title="เทียบกับ PBH อื่น">อันดับ ${rank[k]}/${D.pbhs.length}</em>` : "";
+  return `<div class="tiles">
+    <section class="tile"><h3><span>FTTH active ${info("act")}</span></h3><div class="big">${fmt(a.act)}</div>
+      <div class="sub"><span>YTD ${pill(a.dl.ytd)}</span>${a.act && a.dl.ytd != null ? `<span>${(a.dl.ytd / (a.act - a.dl.ytd) * 100).toFixed(1)}%</span>` : ""}</div>${spark(m.tot, L.months)}</section>
+    <section class="tile"><h3><span>Net add ${PER[S.p]} ${info("net")}</span>${rk("net")}</h3><div class="big ${cls(dl)}">${sgn(dl)}${a.act && dl != null ? ` <small class="flat" style="font-size:14px;font-weight:500">${(dl / (a.act - dl) * 100).toFixed(2)}%</small>` : ""}</div>
+      <div class="sub"><span>เพิ่ม <b>${fmt(a.up)}</b> จุด</span><span>ลด <b>${fmt(a.down)}</b> จุด</span></div>${spark(m.net, L.months.slice(1), sgn)}</section>
+    <section class="tile"><h3><span>True share (OOKLA) ${info("share")}</span>${rk("share")}</h3><div class="big">${pct(a.share)}</div>
+      <div class="sub"><span>AIS+3BB <b>${pct(a.shareAis)}</b></span><span>ตั้งแต่ ${SH0} <span class="pill ${cls(chg)}">${pctPt(chg)}</span></span></div>${spark(ss, D.hpb.meta.shareMonths, v => pct(v, 1))}</section>
+    <section class="tile"><h3><span>Port util ${info("util")}</span>${rk("util")}</h3><div class="big">${pct(a.util)}</div>
+      <div class="sub"><span>ว่าง <b>${fmt(a.av)}</b></span><span>ทั้งหมด <b>${fmt(a.port)}</b></span></div>
+      <div class="sub">${cmp(a.util, "util", false)}</div>
+      <div class="meter" role="img" aria-label="ใช้แล้ว ${pct(a.util)}"><i style="width:${Math.min(100, (a.util || 0) * 100)}%"></i></div></section>
+    <section class="tile"><h3><span>Churn ต่อเดือน ${info("churn")}</span>${rk("churn")}</h3><div class="big">${pct(a.churnRate, 2)}</div>
+      <div class="sub"><span><b>${fmt(a.churn)}</b> ราย</span><span>fault <b>${pct(a.faultRate, 2)}</b></span></div>
+      <div class="sub">${cmp(a.churnRate, "churnRate", true)}</div></section>
+  </div>`;
+}
+
+function heatmap(groups, months, key) {
+  const n = months.length;
+  const rows = groups.map(g => ({ g, net: monthly(g.rows, n).net })).sort((x, y) => y.net.reduce((s, v) => s + (v ?? 0), 0) - x.net.reduce((s, v) => s + (v ?? 0), 0));
+  const max = Math.max(1, ...rows.flatMap(r => r.net.filter(v => v != null).map(Math.abs)));
+  const tot = rows.reduce((s, r) => s.map((v, i) => v == null || r.net[i] == null ? null : v + r.net[i]), rows[0] ? rows[0].net.map(v => v == null ? null : 0) : []);
+  const sum = net => net.reduce((s, v) => s + (v ?? 0), 0);
+  const cell = (v, mx, m) => v == null ? `<td style="background:var(--surface-2);color:var(--ink-3)" title="${m}: ไม่มีข้อมูล">–</td>` : `<td style="${heatBg(v, mx)}" title="${m}: ${sgn(v)}">${sgn(v)}</td>`;
+  const lbl = months.slice(1).map(m => m.split(" ")[0]);
+  const tmax = Math.max(1, ...tot.filter(v => v != null).map(Math.abs));
+  const line = (name, net, attr, total) => `<tr ${attr} class="${total ? "total" : "go"}" ${total ? "" : 'tabindex="0"'}><td class="name"><span class="ell" title="${name}">${name}</span></td>${net.map((v, i) => cell(v, total ? tmax : max, months[i + 1])).join("")}<td class="tot ${cls(sum(net))}">${sgn(sum(net))}</td></tr>`;
+  return `<div class="tscroll"><table class="heat"><thead><tr><th>${childLabel[key]}</th>${lbl.map(m => `<th>${m}</th>`).join("")}<th>รวม 12 ด.</th></tr></thead><tbody>
+    ${rows.map(r => line(esc(childName(key, r.g.k)), r.net, `data-k="${esc(r.g.k)}"`)).join("")}
+    ${line("รวม", tot, "", true)}</tbody></table></div>
+    <div class="heatkey"><span>ลดลงมาก</span><i style="${heatBg(-max, max)}"></i><i style="${heatBg(-max / 3, max)}"></i><i style="background:var(--surface-2)"></i><i style="${heatBg(max / 3, max)}"></i><i style="${heatBg(max, max)}"></i><span>เพิ่มขึ้นมาก</span></div>${gapNote()}`;
+}
+
+function areaTable(list, key, avg) {
+  const L = LAYERS[S.ds];
+  const val = { name: g => String(childName(key, g.k)), n: g => g.a.n, act: g => g.a.act, wow: g => g.a.dl.wow ?? -1e9, mom: g => g.a.dl.mom ?? -1e9, m3: g => g.a.dl.m3 ?? -1e9, ytd: g => g.a.dl.ytd ?? -1e9, util: g => g.a.util ?? -1, av: g => g.a.av, churn: g => g.a.churnRate ?? -1, fault: g => g.a.faultRate ?? -1, share: g => g.a.share ?? -1 };
+  if (!val[S.sort]) S.sort = "act";
+  list.sort((x, y) => { const p = val[S.sort](x), q = val[S.sort](y); return (p < q ? -1 : p > q ? 1 : 0) * S.dir; });
+  const cols = [["name", childLabel[key]], ["n", "จุด"], ["act", "Active"], ...(L.hasWow ? [["wow", "WoW"]] : []), ["mom", "MoM"], ["m3", "3 เดือน"], ["ytd", "YTD"], ["util", "Util"], ["av", "Port ว่าง"], ["churn", "Churn/ด."], ["fault", "Fault"], ["share", "True / AIS+3BB"]];
+  const th = ([k, t]) => `<th class="${k === S.p ? "cur" : ""}"><button data-sort="${k}" ${S.sort === k ? `aria-sort="${S.dir < 0 ? "descending" : "ascending"}"` : ""}>${t}</button></th>`;
+  const hot = (v, ref) => v != null && ref && v > ref * 1.25 ? "hot" : "";
+  return `<div class="tscroll"><table><thead><tr>${cols.map(th).join("")}<th></th></tr></thead><tbody>${list.map(g => {
+    const x = g.a, sub = key === "pbh" ? D.pbhs[g.k].split(" : ")[0] : "";
+    return `<tr class="go" data-k="${esc(g.k)}" tabindex="0"><td class="name"><b title="${esc(key === "pbh" ? D.pbhs[g.k] : g.k)}">${esc(childName(key, g.k))}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</td>
+      <td class="num">${fmt(x.n)}</td><td class="num">${fmt(x.act)}</td>
+      ${(L.hasWow ? ["wow"] : []).concat(["mom", "m3", "ytd"]).map(k => `<td class="num">${k === S.p ? pill(x.dl[k]) : `<span class="${cls(x.dl[k])}">${sgn(x.dl[k])}</span>`}</td>`).join("")}
+      <td class="num">${pct(x.util, 0)}</td><td class="num c-cap">${fmt(x.av)}</td>
+      <td class="num ${hot(x.churnRate, avg.churnRate)}">${pct(x.churnRate, 2)}</td><td class="num ${hot(x.faultRate, avg.faultRate)}">${pct(x.faultRate, 1)}</td>
+      <td class="num">${sbar(x)}${shareTxt(x)}</td>
+      <td><button class="ghost sm" data-map="${esc(g.k)}" type="button">แผนที่</button></td></tr>`;
+  }).join("")}</tbody></table></div>
+  <p class="note">ช่องสีส้ม: churn หรือ fault สูงกว่าค่าเฉลี่ยของพื้นที่นี้เกิน 25%. แถบส่วนแบ่ง: แดง True, เขียว AIS+3BB, เทา NT.</p>`;
+}
+
+// short ranked lists; each row is either an area (data-area) or a place (data-sel)
+function miniList(title, tone, note, items, empty) {
+  return `<section class="panel"><h2><b class="${tone}">${title}</b> <span>${note}</span></h2>${items.length ? `<table class="mv"><tbody>${items.map(it => `<tr class="go" ${it.attr} tabindex="0"><td class="name"><b title="${esc(it.name)}">${esc(shortName(it.name))}</b><small>${esc(it.sub || "")}</small></td><td class="num">${it.v}</td></tr>`).join("")}</tbody></table>` : `<p class="empty">${empty}</p>`}</section>`;
+}
+const areaAttr = o => `data-area="${esc(JSON.stringify([o.pbh, o.dist, o.sub]))}"`;
+function subAreas(rows) {
+  return groupBy(rows, o => o.pbh + "|" + o.dist + "|" + o.sub).map(g => ({ ...g, o: g.rows[0] }));
+}
+// One "needs attention" list: biggest drops, abnormal churn, True share losses, at district (region view) or subdistrict level.
+function attention(rows, level) {
+  const keyOf = level === "dist" ? o => o.pbh + "|" + o.dist : o => o.pbh + "|" + o.dist + "|" + o.sub;
+  const groups = groupBy(rows, keyOf).map(g => ({ ...g, o: g.rows[0] }));
+  const base = agg(rows), minAct = level === "dist" ? 1000 : 200;
+  const label = g => level === "dist" ? ["อ." + g.o.dist, pbhShort(g.o.pbh)] : ["ต." + g.o.sub, "อ." + g.o.dist];
+  const area = g => JSON.stringify(level === "dist" ? [g.o.pbh, g.o.dist, null] : [g.o.pbh, g.o.dist, g.o.sub]);
+  const items = [];
+  groups.filter(g => g.a.dl[S.p] < 0).sort((x, y) => x.a.dl[S.p] - y.a.dl[S.p]).slice(0, 4)
+    .forEach(g => items.push({ g, kind: "drop", tag: `ลดลง ${PER[S.p]}`, v: pill(g.a.dl[S.p]) }));
+  groups.filter(g => g.a.act >= minAct && base.churnRate && g.a.churnRate > base.churnRate * 1.3).sort((x, y) => y.a.churnRate - x.a.churnRate).slice(0, 3)
+    .forEach(g => items.push({ g, kind: "churn", tag: "churn สูง", v: `<b>${pct(g.a.churnRate, 2)}</b> <span class="flat">เฉลี่ย ${pct(base.churnRate, 2)}</span>` }));
+  const hgroups = groupBy(LAYERS.hpb.rows.filter(inScope), keyOf).map(g => { const ss = shareSeries(g.rows); return { g: { ...g, o: g.rows[0] }, chg: ss.at(-1) != null && ss[JAN] != null ? ss.at(-1) - ss[JAN] : null, tests: g.rows.reduce((s, o) => s + o.otot, 0) }; });
+  hgroups.filter(x => x.chg != null && x.chg <= -.01 && x.tests >= 300).sort((x, y) => x.chg - y.chg).slice(0, 3)
+    .forEach(x => items.push({ g: x.g, kind: "share", tag: "True share ลด", v: `<span class="pill down">${pctPt(x.chg)}</span> <span class="flat">ตั้งแต่ ${SH0}</span>` }));
+  // one row per area, carrying every reason it is on the list
+  const merged = new Map();
+  for (const it of items) { const k = area(it.g); if (!merged.has(k)) merged.set(k, { g: it.g, tags: [], vals: [] }); const m = merged.get(k); m.tags.push(`<span class="tag k-${it.kind}">${it.tag}</span>`); m.vals.push(`<span>${it.v}</span>`); }
+  if (!items.length) return `<section class="panel mt"><h2>ต้องดู</h2><p class="empty">ไม่มีพื้นที่ที่ลดลง churn ผิดปกติ หรือเสียส่วนแบ่งในช่วงนี้</p></section>`;
+  return `<section class="panel mt att"><h2>ต้องดู <span>${level === "dist" ? "ระดับอำเภอ" : "ระดับตำบล"}, คลิกเพื่อเจาะลึก</span></h2><div class="tscroll"><table><tbody>
+    ${[...merged.values()].map(m => { const [n, sub] = label(m.g); return `<tr class="go" data-area="${esc(area(m.g))}" tabindex="0"><td class="name"><b>${esc(n)}</b><small>${esc(sub)}</small></td><td class="l">${m.tags.join("")}</td><td class="num">${m.vals.join("")}</td></tr>`; }).join("")}
+  </tbody></table></div></section>`;
+}
+function moverLists(rows) {
+  const L = LAYERS[S.ds];
+  const mv = dir => rows.filter(o => dir > 0 ? o.dl[S.p] > 0 : o.dl[S.p] < 0).sort((x, y) => (y.dl[S.p] - x.dl[S.p]) * dir).slice(0, 10)
+    .map(o => ({ name: o.name, sub: `อ.${o.dist} ต.${o.sub}, active ${fmt(o.act)}`, v: pill(o.dl[S.p]), attr: `data-sel="${o.ds}:${esc(o.id)}"` }));
+  const none = S.p === "wow" && !L.hasWow ? "ชุดข้อมูลนี้ไม่มีตัวเลขรายสัปดาห์" : "ไม่มีในช่วงนี้";
+  return `<div class="grid g-movers">${miniList(DS[S.ds] + "ที่ลดลงมากสุด", "down", PER[S.p], mv(-1), none)}${miniList(DS[S.ds] + "ที่เพิ่มขึ้นมากสุด", "up", PER[S.p], mv(1), none)}</div>`;
+}
+function chartsRow(rows, L) {
+  const m = monthly(rows, L.months.length), ss = shareSeries(LAYERS.hpb.rows.filter(inScope)), latest = L.months.at(-1);
+  return `<div class="grid g-charts">
+    <section class="panel chart"><h2>Net add รายเดือน <span>${L.months[1]} ถึง ${latest}</span></h2>${barChart(m.net, L.months.slice(1), 720, 300)}${gapNote()}</section>
+    <section class="panel chart"><h2>FTTH active รายเดือน <span>${L.months[0]} ถึง ${latest}</span></h2>${lineChart(m.tot, L.months, fmt, 520, 150)}
+      <h2 class="mt">True share (OOKLA) รายช่วง <span>จาก Happy Block</span></h2>${lineChart(ss, D.hpb.meta.shareMonths, v => pct(v, 1), 520, 120)}</section>
+  </div>`;
+}
+function pbhRanks() {
+  if (S.pbh == null) return null;
+  const all = pbhGroups(S.ds);
+  const rank = (f, desc) => { const xs = all.filter(g => f(g) != null).sort((x, y) => desc ? f(y) - f(x) : f(x) - f(y)); const i = xs.findIndex(g => g.k === S.pbh); return i < 0 ? null : i + 1; };
+  return {
+    net: rank(g => g.a.dl[S.p] == null ? null : g.a.dl[S.p] / Math.max(1, g.a.act), true),
+    share: rank(g => g.a.share, true), util: rank(g => g.a.util, true), churn: rank(g => g.a.churnRate, false),
+  };
+}
+
+function salesView(rows) {
+  // where to sell: free ports where competitors hold the share; closed villages are skipped
+  const comp = o => o.otot ? (o.oa + o.on) / o.otot : .5;
+  const sellable = rows.filter(o => o.av > 0 && o.kind !== "ปิด");
+  const opp = (S.me ? sellable.map(o => ({ o, d: distKm(S.me, o) })).sort((x, y) => x.d - y.d) : sellable.map(o => ({ o, score: o.av * comp(o) })).sort((x, y) => y.score - x.score)).slice(0, 15);
+  const keep = rows.filter(o => o.dl[S.p] < 0).sort((x, y) => x.dl[S.p] - y.dl[S.p] || (y.churn || 0) - (x.churn || 0)).slice(0, 6);
+  const ends = S.ds === "hpb" ? rows.filter(o => o.endY26 > 0).sort((x, y) => y.endY26 - x.endY26).slice(0, 6) : [];
+  const a = agg(rows), showGrade = S.ds !== "hpb";
+  const lines = [`Port ว่าง <b>${fmt(a.av)}</b> ใน ${fmt(sellable.length)} จุดที่ขายได้, AIS+3BB ถือส่วนแบ่ง <b>${pct(a.shareAis, 0)}</b> (True ${pct(a.share, 0)})`];
+  if (opp[0]) lines.push(`${S.me ? "จุดที่มี port ว่างใกล้คุณที่สุด" : "จุดขายอันดับ 1"} ${lnkSel(opp[0].o)}: port ว่าง <b>${fmt(opp[0].o.av)}</b>${opp[0].d != null ? `, ห่าง ${km(opp[0].d)}` : ""}`);
+  const nDown = rows.filter(o => o.dl[S.p] < 0).length;
+  lines.push(nDown ? `ลูกค้าลดลง ${PER[S.p]} <b>${fmt(nDown)}</b> จุด มากสุด ${lnkSel(keep[0])} <b class="down">${sgn(keep[0].dl[S.p])}</b>` : `ไม่มีจุดที่ลูกค้าลดลง ${PER[S.p]}`);
+  if (ends.length) lines.push(`สัญญาลูกค้า Happy Block หมดในปี 2026 รวม <b>${fmt(rows.reduce((t, o) => t + (o.endY26 > 0 ? o.endY26 : 0), 0))}</b> ราย`);
+  return `<section class="brief" aria-label="สรุป"><h2>สรุปสำหรับฝ่ายขาย <span>${DS[S.ds]} ถึง ${LAYERS[S.ds].months.at(-1)}, คลิกชื่อเพื่อดูบนแผนที่</span></h2><ul>${lines.map(x => `<li>${x}</li>`).join("")}</ul></section>
+    <div class="tiles">
+      <section class="tile t-cap"><h3><span>Port ว่างให้ขาย ${info("util")}</span></h3><div class="big">${fmt(a.av)}</div><div class="sub"><span>ใน ${fmt(rows.filter(o => o.av > 0).length)} จุด</span><span>util <b>${pct(a.util, 0)}</b></span></div></section>
+      <section class="tile t-comp"><h3><span>AIS+3BB share ${info("share")}</span></h3><div class="big">${pct(a.shareAis)}</div><div class="sub"><span>ลูกค้าคู่แข่งที่ดึงมาได้</span></div></section>
+      <section class="tile t-share"><h3><span>True share ${info("share")}</span></h3><div class="big">${pct(a.share)}</div><div class="sub"><span>ยิ่งต่ำ ยิ่งมีโอกาสขาย</span></div></section>
+      <section class="tile ${a.dl[S.p] > 0 ? "t-up" : a.dl[S.p] < 0 ? "t-down" : "t-flat"}"><h3><span>Net add ${PER[S.p]} ${info("net")}</span></h3><div class="big ${cls(a.dl[S.p])}">${sgn(a.dl[S.p])}</div><div class="sub"><span>active <b>${fmt(a.act)}</b></span></div></section>
+    </div>
+    <section class="panel mt"><h2><span class="ttl"><b class="c-cap">${S.me ? "จุดที่มี port ว่างใกล้ฉัน 15 แห่ง" : "เป้าหมายขาย 15 อันดับ"}</b> ${S.me ? "" : info("opp")}</span> <span>${S.me ? "เรียงตามระยะทาง" : "เรียงตาม port ว่าง × ส่วนแบ่งของคู่แข่ง"} <button class="ghost sm" id="nearMeDash" type="button">${S.me ? "เรียงตามคะแนนแทน" : "เรียงตามระยะจากฉัน"}</button></span></h2>
+      ${opp.length ? `<div class="tscroll"><table><thead><tr><th>${DS[S.ds]}</th>${S.me ? "<th>ระยะ</th>" : ""}<th>Port ว่าง</th><th>True / AIS+3BB</th><th>${PER[S.p]}</th>${showGrade ? `<th>เกรดขาย</th>` : ""}<th></th></tr></thead><tbody>
+      ${opp.map(({ o, d }) => `<tr class="go" data-sel="${o.ds}:${esc(o.id)}" tabindex="0"><td class="name"><b title="${esc(o.name)}">${esc(shortName(o.name))}</b><small>อ.${esc(o.dist)} ต.${esc(o.sub)}${o.kind ? ", " + esc(o.kind) : ""}</small></td>${d != null ? `<td class="num">${km(d)}</td>` : ""}
+        <td class="num"><b>${fmt(o.av)}</b></td>
+        <td class="num">${sbar(o)}${shareTxt(o)}</td>
+        <td class="num">${pill(o.dl[S.p])}</td>${showGrade ? `<td class="num">${grade(o.saleGrade) || "–"}</td>` : ""}
+        <td class="num"><button class="ghost sm" data-sel-btn="${o.ds}:${esc(o.id)}" type="button">แผนที่</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">ไม่มี${DS[S.ds]}ที่มี port ว่างในพื้นที่นี้</p>`}
+    </section>
+    <div class="watch">
+      ${miniList("ลูกค้าลดลง ต้องรักษา", "down", PER[S.p], keep.map(o => ({ name: o.name, sub: `อ.${o.dist} ต.${o.sub}`, v: pill(o.dl[S.p]), attr: `data-sel="${o.ds}:${esc(o.id)}"` })), "ไม่มีจุดที่ลดลงในช่วงนี้")}
+      ${S.ds === "hpb" ? miniList("สัญญาหมดปี 2026", "c-care", "ต้องต่อสัญญา", ends.map(o => ({ name: o.name, sub: `อ.${o.dist} ต.${o.sub}`, v: `<b class="c-care">${fmt(o.endY26)} ราย</b>`, attr: `data-sel="hpb:${esc(o.id)}"` })), "ไม่มีข้อมูลสัญญาหมด") : ""}
+    </div>`;
+}
+
+// Direct sale: places with free ports, technology and True's download speed. Nothing else is in their data.
+const techTag = o => o.tech ? o.tech.split(" + ").map(x => `<span class="techtag">${esc(x)}</span>`).join(" ") : "–";
+const mbps = v => v == null ? "–" : fmt(v);
+function saleView(rows) {
+  const a = agg(rows), sum = k => rows.reduce((t, o) => t + (o[k] || 0), 0), fttcAv = sum("fttcAv"), fttcPort = sum("fttcPort");
+  const sp = rows.filter(o => o.dlAvg != null), dlAvg = sp.length ? sp.reduce((t, o) => t + o.dlAvg, 0) / sp.length : null;
+  const freeOf = o => (o.av || 0) + (o.fttcAv || 0);
+  const free = rows.filter(o => freeOf(o) > 0 && o.kind !== "ปิด");
+  const list = (S.me ? free.map(o => ({ o, d: distKm(S.me, o) })).sort((x, y) => x.d - y.d) : free.map(o => ({ o })).sort((x, y) => freeOf(y.o) - freeOf(x.o))).slice(0, 30);
+  const key = childKey(), groups = key ? groupBy(rows, o => o[key]).sort((x, y) => y.a.av - x.a.av) : [];
+  const lines = [`Port ว่าง FTTH <b>${fmt(a.av)}</b> จาก ${fmt(a.port)} port ใน ${fmt(rows.filter(o => o.av > 0).length)} จุด${fttcPort ? `, FTTC ว่าง <b>${fmt(fttcAv)}</b>` : ""}`];
+  if (list[0]) lines.push(`${S.me ? "จุดที่มี port ว่างใกล้คุณที่สุด" : "ว่างมากสุด"} ${lnkSel(list[0].o)}: <b>${fmt(freeOf(list[0].o))}</b> port${list[0].d != null ? `, ห่าง ${km(list[0].d)}` : ""}`);
+  if (groups.length > 1 && groups[0].a.av > 0) lines.push(`${childLabel[key].split(" ")[0]}ที่ว่างมากสุด ${lnkArea(drillTo(key, groups[0].k), childName(key, groups[0].k))} <b>${fmt(groups[0].a.av)}</b> port`);
+  const tbl = list.length ? `<div class="tscroll"><table><thead><tr><th>${DS[S.ds]}</th>${S.me ? "<th>ระยะ</th>" : ""}<th class="l">เทคโนโลยี</th><th>ว่าง FTTH</th><th>ว่าง FTTC</th><th>Util</th><th>Download เฉลี่ย / สูงสุด</th><th></th></tr></thead><tbody>
+    ${list.map(({ o, d }) => `<tr class="go" data-sel="${o.ds}:${esc(o.id)}" tabindex="0"><td class="name"><b title="${esc(o.name)}">${esc(shortName(o.name))}</b><small>อ.${esc(o.dist)} ต.${esc(o.sub)}${o.kind ? ", " + esc(o.kind) : ""}</small></td>${d != null ? `<td class="num">${km(d)}</td>` : ""}
+      <td class="l">${techTag(o)}</td><td class="num"><b>${fmt(o.av)}</b></td><td class="num">${o.fttcPort ? fmt(o.fttcAv) : "–"}</td><td class="num">${pct(o.util, 0)}</td>
+      <td class="num">${o.dlAvg != null ? `${mbps(o.dlAvg)} / ${mbps(o.dlMax)} Mbps` : "–"}</td>
+      <td class="num"><button class="ghost sm" data-sel-btn="${o.ds}:${esc(o.id)}" type="button">แผนที่</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">ไม่มี${DS[S.ds]}ที่มี port ว่างในพื้นที่นี้ ลองเปลี่ยนชุดข้อมูลด้านบน</p>`;
+  return `<section class="brief" aria-label="สรุป"><h2>สรุปพื้นที่ขาย <span>${DS[S.ds]} ถึง ${LAYERS[S.ds].months.at(-1)}, คลิกชื่อเพื่อดูบนแผนที่</span></h2><ul>${lines.map(x => `<li>${x}</li>`).join("")}</ul></section>
+    <div class="tiles">
+      <section class="tile"><h3><span>Port ว่าง FTTH ${info("util")}</span></h3><div class="big">${fmt(a.av)}</div><div class="sub"><span>ทั้งหมด <b>${fmt(a.port)}</b></span><span>ใน <b>${fmt(rows.filter(o => o.av > 0).length)}</b> จุด</span></div></section>
+      <section class="tile"><h3><span>Port util ${info("util")}</span></h3><div class="big">${pct(a.util)}</div><div class="sub"><span>ใช้แล้ว <b>${fmt(a.actP)}</b> port</span></div><div class="meter" role="img" aria-label="ใช้แล้ว ${pct(a.util)}"><i style="width:${Math.min(100, (a.util || 0) * 100)}%"></i></div></section>
+      <section class="tile"><h3><span>Port ว่าง FTTC ${info("fttc")}</span></h3><div class="big">${fttcPort ? fmt(fttcAv) : "–"}</div><div class="sub">${fttcPort ? `<span>ทั้งหมด <b>${fmt(fttcPort)}</b></span>` : `<span>${S.ds === "hpb" ? "ไฟล์ Happy Block ไม่มีจำนวน port FTTC ดูที่หมู่บ้านหรืออาคาร" : "ไม่มี port FTTC ในพื้นที่นี้"}</span>`}</div></section>
+      <section class="tile"><h3><span>Download True เฉลี่ย ${info("speed")}</span></h3><div class="big">${dlAvg != null ? fmt(dlAvg) : "–"}<small class="flat" style="font-size:14px;font-weight:500"> Mbps</small></div><div class="sub"><span>จาก <b>${fmt(sp.length)}</b> จุดที่มีผลทดสอบ</span></div></section>
+    </div>
+    <section class="panel mt"><h2><span class="ttl"><b>${S.me ? "จุดที่มี port ว่างใกล้ฉัน" : "จุดที่มี port ว่างมากสุด"} ${fmt(list.length)} แห่ง</b></span> <span>${S.me ? "เรียงตามระยะทาง" : "รวม FTTH และ FTTC, ไม่รวมหมู่บ้านที่ปิด"} <button class="ghost sm" id="nearMeDash" type="button">${S.me ? "เรียงตาม port ว่างแทน" : "เรียงตามระยะจากฉัน"}</button></span></h2>${tbl}</section>
+    ${key ? `<section class="panel mt"><h2>Port ว่างแยกตาม${childLabel[key]} <span>${groups.length} พื้นที่, คลิกแถวเพื่อเจาะลึก</span></h2><div class="tscroll"><table><thead><tr><th>${childLabel[key]}</th><th>จุด</th><th>Port</th><th>ว่าง FTTH</th><th>Util</th><th>ว่าง FTTC</th></tr></thead><tbody>
+      ${groups.map(g => `<tr class="go" data-k="${esc(g.k)}" tabindex="0"><td class="name"><b>${esc(childName(key, g.k))}</b></td><td class="num">${fmt(g.a.n)}</td><td class="num">${fmt(g.a.port)}</td><td class="num"><b>${fmt(g.a.av)}</b></td><td class="num">${dbar(g.a.util, "--u3")}${pct(g.a.util, 0)}</td><td class="num">${fmt(g.rows.reduce((t, o) => t + (o.fttcAv || 0), 0))}</td></tr>`).join("")}</tbody></table></div></section>` : ""}`;
+}
+
+// ---------- admin: who uses it ----------
+const ROLE_NAME = { ADMIN: "ผู้ดูแลระบบ", RH: "ผู้บริหารภาค", RO: "Regional Operation", PBH: "PBH", SALE: "Direct sale" };
+async function adminPanel() {
+  const el = $("#adminPanel"); if (!el) return;
+  if (el.innerHTML) { el.innerHTML = ""; $("#adminBtn").setAttribute("aria-pressed", "false"); return; }
+  $("#adminBtn").setAttribute("aria-pressed", "true");
+  el.innerHTML = `<section class="panel mt"><p class="empty">กำลังโหลดรายชื่อผู้ใช้…</p></section>`;
+  try {
+    const j = await ME.adminLog();
+    const pb = u => { if (!u.pbh) return "–"; const i = /^\d+$/.test(u.pbh) ? +u.pbh - 1 : D.pbhShort.findIndex(s => s.toLowerCase() === u.pbh.toLowerCase()); return i >= 0 ? esc(pbhShort(i)) : `<span class="down">${esc(u.pbh)} (ไม่ตรงกับ PBH ใด)</span>`; };
+    const ROLES_OK = ["ADMIN", "RH", "RO", "PBH", "SALE"];
+    const pbCell = u => !ROLES_OK.includes(u.role) ? "" : ["PBH", "SALE"].includes(u.role) ? (u.pbh ? pb(u) : `<span class="down">ยังไม่ได้ใส่ PBH</span>`) : "ทุก PBH";
+    const state = u => !u.active ? `<span class="flat">ปิด</span>` : !ROLES_OK.includes(u.role) ? `<span class="down">บทบาทไม่ถูกต้อง เข้าไม่ได้</span>` : ["PBH", "SALE"].includes(u.role) && (!u.pbh || /ไม่ตรง/.test(pb(u))) ? `<span class="down">PBH ไม่ถูกต้อง เข้าไม่ได้</span>` : "ใช้งาน";
+    el.innerHTML = `<section class="panel mt adm"><h2>ผู้ใช้งาน <span>แก้รายชื่อในแท็บ Users ของ Google Sheet มีผลภายใน 1 นาที. อัปโหลดข้อมูลล่าสุด ${esc((j.pushedAt || "").slice(0, 16).replace("T", " "))}</span></h2><div class="cols">
+      <div class="tscroll"><table><thead><tr><th>อีเมล</th><th class="l">บทบาท</th><th class="l">PBH</th><th class="l">สถานะ</th></tr></thead><tbody>${j.users.map(u => `<tr><td>${esc(u.email)}${u.name ? `<br><small class="flat">${esc(u.name)}</small>` : ""}</td><td class="l">${esc(ROLE_NAME[u.role] || u.role || "–")}</td><td class="l">${pbCell(u)}</td><td class="l">${state(u)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tscroll"><table><thead><tr><th>เวลา</th><th class="l">อีเมล</th><th class="l">บทบาท</th><th class="l">ผล</th></tr></thead><tbody>${j.log.slice(0, 60).map(r => `<tr><td class="num">${esc(new Date(r[0]).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }))}</td><td class="l">${esc(r[1])}</td><td class="l">${esc(r[2])}</td><td class="l ${/^ok/.test(r[3]) ? "" : "down"}">${esc(r[3])}</td></tr>`).join("") || `<tr><td colspan="4" class="flat">ยังไม่มีการเปิดใช้งาน</td></tr>`}</tbody></table></div></div></section>`;
+    addCsvButtons(el);
+  } catch (e) { el.innerHTML = `<section class="panel mt"><p class="empty">โหลดรายชื่อไม่ได้ (${esc(e.message)}). ${e.message === "not_signed_in" ? "ออกจากระบบแล้วเข้าใหม่" : "ลองอีกครั้ง"}</p></section>`; }
+}
+
+function renderDash() {
+  const L = LAYERS[S.ds], rows = L.rows.filter(inScope), a = agg(rows), latest = L.months.at(-1), c = crumbList(), el = $("#dashBody");
+  const roleBar = VIEWS.length < 2 ? "" : `<div class="rolebar"><div class="seg" role="group" aria-label="มุมมองตามบทบาท">${Object.entries(ROLES).filter(([k]) => VIEWS.includes(k)).map(([k, [t]]) => `<button data-role="${k}" aria-pressed="${S.role === k}" type="button">${t}</button>`).join("")}</div><p class="lede">${ROLES[S.role][1]}</p></div>`;
+  const head = `<div class="dhead"><div>${crumbHtml(c)}<h1>${esc(scopeName())}</h1><p class="asof">${DS[S.ds]} ${fmt(a.n)} จุด, ข้อมูลล่าสุด ${latest}${S.p === "wow" && L.meta.week ? `, สัปดาห์ ${L.meta.week}` : ""}</p>${freshness()}</div>
+      <div class="hacts">${ROLE === "ADMIN" && ME.adminLog ? `<button class="ghost" id="adminBtn" type="button" aria-pressed="false">ผู้ใช้งาน</button>` : ""}${SALE ? "" : `<button class="ghost" id="cmpBtn" type="button" aria-pressed="${!!S.cmp}">เปรียบเทียบ</button>`}<button class="ghost" id="printBtn" type="button">พิมพ์ / PDF</button><button class="ghost" id="openMap" type="button">ดูพื้นที่นี้บนแผนที่</button></div></div>`;
+  let body;
+  if (S.role === "pbh" && S.pbh == null) {
+    const g = groupBy(L.rows, o => o.pbh).sort((x, y) => x.k - y.k);
+    body = `<h2>เลือก PBH ของคุณ</h2><div class="picker">${g.map(x => `<button data-pick="${x.k}" type="button"><b>${esc(pbhShort(x.k))}</b><small class="flat">${esc(D.pbhs[x.k])}</small><span><span>active <b>${fmt(x.a.act)}</b></span><span>${PER[S.p]} ${pill(x.a.dl[S.p])}</span><span>True <b>${pct(x.a.share, 0)}</b></span></span></button>`).join("")}</div>`;
+  } else if (!rows.length) {
+    body = `<p class="empty">ไม่มี${DS[S.ds]}ในพื้นที่นี้ ลองเปลี่ยนชุดข้อมูลด้านบน</p>`;
+  } else if (SALE) {
+    body = saleView(rows);
+  } else if (S.role === "sales") {
+    body = (S.pbh == null ? `<p class="lede">เลือกพื้นที่ของคุณจากช่องค้นหา หรือเลือก PBH ในแผนที่ เพื่อให้รายการตรงกับพื้นที่ที่ดูแล</p>` : "") + salesView(rows);
+  } else {
+    const key = childKey(), groups = key ? groupBy(rows, o => o[key]) : [];
+    const rank = S.role === "pbh" && S.pbh != null && !S.dist ? pbhRanks() : null;
+    body = brief(rows, a, key, groups) + kpiTiles(a, rows, rank) + chartsRow(rows, L)
+      + (key ? `<section class="panel mt"><h2>Net add รายเดือน แยกตาม${key === "pbh" ? " " : ""}${childLabel[key]} <span>สีเขียวเพิ่ม สีแดงลด. คลิกแถวเพื่อเจาะลึก</span></h2>${heatmap(groups, L.months, key)}</section>` : "")
+      + attention(rows, S.role === "rh" && S.pbh == null ? "dist" : "sub")
+      + (key ? `<section class="panel mt"><h2>${S.role === "rh" ? "Scorecard" : "เปรียบเทียบ"} ${childLabel[key]} <span>${groups.length} พื้นที่. คลิกหัวคอลัมน์เพื่อเรียง</span></h2>${areaTable(groups, key, a)}</section>` : "")
+      + (S.role === "rh" && S.pbh == null ? "" : moverLists(rows));
+  }
+  el.innerHTML = roleBar + head + (ROLE === "ADMIN" ? `<div id="adminPanel"></div>` : "") + (S.cmp ? compareView() : "") + body
+    + (S.ds === "all" ? `<p class="note">ภาพรวมรวมหมู่บ้านและอาคาร ใช้เดือนที่มีทั้งสองไฟล์ (${LAYERS.all.months[0]} ถึง ${LAYERS.all.months.at(-1)}) เพื่อให้ยอดเทียบกันได้ หมู่บ้านจึงยังไม่นับเดือน ${LAYERS.village.months.at(-1)} ในมุมมองนี้. ราว 150 หมู่บ้านหยุดรายงานตั้งแต่ Aug 26 เส้นยอด active รวมจึงลดลงช่วงท้าย แต่ Net add นับเฉพาะจุดที่มีตัวเลขทั้งสองเดือน จึงไม่ได้รับผล</p>` : "")
+    + (S.ds === "village" && !SALE ? `<p class="note">หมู่บ้านคิด MoM / 3 เดือน / YTD จากยอด active รายเดือน เฉพาะหมู่บ้านที่มีตัวเลขทั้งสองเดือน (ราว 150 ชุมชนหยุดรายงานตั้งแต่ Aug 26). ไฟล์หมู่บ้านไม่มีตัวเลขรายสัปดาห์ที่เป็นปัจจุบัน</p>` : "")
+    + `<p class="foot">สร้างจาก ${D.files.map(esc).join(", ")} เมื่อ ${D.builtAt}. ส่วนแบ่งตลาดจากผลทดสอบ OOKLA (AIS และ 3BB รวมเป็นกลุ่มเดียว). ขอบเขตพื้นที่: OCHA COD-AB Thailand. ข้อมูลจริงของบริษัท ใช้ภายในเท่านั้น</p>`;
+
+  bindCrumbs(el, c);
+  const key = childKey();
+  $("#openMap").onclick = () => showTab("map", true);
+  $("#printBtn").onclick = () => print();
+  const ab = $("#adminBtn"); if (ab) ab.onclick = adminPanel;
+  if ($("#cmpBtn")) $("#cmpBtn").onclick = () => { S.cmp = S.cmp ? null : defaultCmp(); renderDash(); writeHash(); if (S.cmp) $(".cmp").scrollIntoView({ block: "nearest", behavior: reduced() ? "auto" : "smooth" }); };
+  const cc = $("#cmpClose"); if (cc) cc.onclick = () => { S.cmp = null; writeHash(); renderDash(); };
+  el.querySelectorAll("select[data-cmp]").forEach(sel => sel.onchange = () => { S.cmp[+sel.dataset.cmp] = sel.value; writeHash(); renderDash(); });
+  el.querySelectorAll("button[data-area]").forEach(b => b.onclick = () => setScope(...JSON.parse(b.dataset.area)));
+  const nm = $("#nearMeDash"); if (nm) nm.onclick = toggleMe;
+  addCsvButtons(el);
+  el.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { S.role = b.dataset.role; render(); });
+  el.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => setScope(+b.dataset.pick, null, null));
+  el.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { const k = b.dataset.sort; S.dir = S.sort === k ? -S.dir : (k === "name" ? 1 : -1); S.sort = k; renderDash(); });
+  const onRow = (sel, go) => el.querySelectorAll(sel).forEach(tr => {
+    tr.onclick = e => { if (!e.target.closest("button")) go(tr); };
+    tr.onkeydown = e => { if (e.key === "Enter" && e.target === tr) go(tr); };
+  });
+  onRow("tr[data-k]", tr => setScope(...drillTo(key, tr.dataset.k)));
+  onRow("tr[data-area]", tr => setScope(...JSON.parse(tr.dataset.area)));
+  onRow("tr[data-sel]", tr => select(tr.dataset.sel, true));
+  el.querySelectorAll("[data-sel-btn]").forEach(b => b.onclick = () => select(b.dataset.selBtn, true));
+  el.querySelectorAll("[data-map]").forEach(b => b.onclick = () => { [S.pbh, S.dist, S.sub] = drillTo(key, b.dataset.map); showTab("map", true); });
+}
+
+// ---------- map tab ----------
+const map = L.map("map", { preferCanvas: true, zoomSnap: .25 }).setView([13.8, 100.5], 10);
+map.zoomControl.setPosition("bottomright");
+map.createPane("areas"); map.getPane("areas").style.zIndex = 350;
+// Esri canvas tiles need no key and work from file:// (CARTO watermarks requests without a referer).
+const tileUrl = () => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${document.documentElement.dataset.theme === "dark" ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
+const tiles = L.tileLayer(tileUrl(), { maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors. Boundaries: OCHA COD-AB" }).addTo(map);
+let tileErrors = 0;
+tiles.on("tileerror", () => { if (++tileErrors > 4) $("#offline").hidden = false; });
+tiles.on("tileload", () => { tileErrors = 0; $("#offline").hidden = true; });
+const renderer = L.canvas({ padding: .3 });
+// All dots on one canvas, drawn in one pass per colour; hover and click find the nearest dot through a pixel grid.
+// (One Leaflet marker per place froze every zoom step for 50-70 ms with 10,000 places.) During a zoom the canvas is
+// scaled by CSS like Leaflet's own layers, then redrawn once at the new zoom.
+const DotLayer = L.Layer.extend({
+  onAdd(m) {
+    this._c = L.DomUtil.create("canvas", "leaflet-zoom-animated");
+    this._c.style.pointerEvents = "none";
+    m.getPane("overlayPane").appendChild(this._c);
+    m.on("moveend zoomend resize viewreset", this._reset, this);
+    m.on("zoomanim", this._anim, this);
+  },
+  onRemove(m) { this._c.remove(); m.off("moveend zoomend resize viewreset", this._reset, this); m.off("zoomanim", this._anim, this); },
+  setRows(rows) { this._rows = rows; this._reset(); },
+  _anim(e) { const m = this._map; L.DomUtil.setTransform(this._c, m._latLngToNewLayerPoint(this._nw, e.zoom, e.center), m.getZoomScale(e.zoom, this._zoom)); },
+  _reset() {
+    const m = this._map; if (!m || !this._rows) return;
+    const size = m.getSize(), px = Math.round(size.x * .3), py = Math.round(size.y * .3), W = size.x + 2 * px, H = size.y + 2 * py, dpr = devicePixelRatio || 1, c = this._c;
+    L.DomUtil.setPosition(c, m.containerPointToLayerPoint([-px, -py]));
+    this._nw = m.containerPointToLatLng([-px, -py]); this._zoom = m.getZoom();
+    if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + "px"; c.style.height = H + "px"; }
+    const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const r = dotR(), sc = COLORS[S.c], fills = sc.bins.map(b => css(b[0])), groups = fills.map(() => []), hollow = [], ringed = [];
+    this._pts = []; this._grid = new Map();
+    for (const o of this._rows) {
+      const p = m.latLngToContainerPoint([o.lat, o.lng]), x = p.x + px, y = p.y + py;
+      if (x < -r || y < -r || x > W + r || y > H + r) continue;
+      const v = sc.v(o);
+      if (v == null) hollow.push(x, y); else { groups[sc.bins.findIndex(b => b[2](v))].push(x, y); if (r > 3 && trueSide(o)) ringed.push(x, y); } // the outline only reads once dots are big enough
+      const n = this._pts.push([p.x, p.y, o]) - 1, k = ((p.x / 16) | 0) + "," + ((p.y / 16) | 0);
+      (this._grid.get(k) || this._grid.set(k, []).get(k)).push(n);
+    }
+    const path = (xy, rad) => { ctx.beginPath(); for (let i = 0; i < xy.length; i += 2) { ctx.moveTo(xy[i] + rad, xy[i + 1]); ctx.arc(xy[i], xy[i + 1], rad, 0, 6.2832); } };
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.2; ctx.strokeStyle = css("--dot-flat"); path(hollow, r - .5); ctx.stroke();
+    groups.forEach((xy, i) => { if (!xy.length) return; path(xy, r); ctx.globalAlpha = .95; ctx.fillStyle = fills[i]; ctx.fill(); if (r > 3) { ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = css("--surface"); ctx.stroke(); } });
+    if (ringed.length) { ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = css("--ink"); path(ringed, r); ctx.stroke(); }
+  },
+  // nearest place within the dot radius (+ slack) of a container point
+  hit(cp, slack) {
+    if (!this._grid) return null;
+    const lim = (dotR() + slack) ** 2, gx = (cp.x / 16) | 0, gy = (cp.y / 16) | 0; let best = null, bd = lim;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const n of this._grid.get((gx + i) + "," + (gy + j)) || []) { const [x, y, o] = this._pts[n], d = (x - cp.x) ** 2 + (y - cp.y) ** 2; if (d <= bd) { bd = d; best = o; } }
+    return best;
+  },
+});
+const areaLayer = L.layerGroup().addTo(map), labelLayer = L.layerGroup().addTo(map), dots = new DotLayer().addTo(map);
+const dotTip = L.tooltip({ className: "tip", direction: "top", offset: [0, -6] });
+let hoverRaf = 0;
+map.on("mousemove", e => {
+  if (hoverRaf) return;
+  hoverRaf = requestAnimationFrame(() => {
+    hoverRaf = 0;
+    const o = dots.hit(e.containerPoint, 3);
+    map.getContainer().style.cursor = o ? "pointer" : "";
+    if (o) { dotTip.setLatLng([o.lat, o.lng]).setContent(tipHtml(o)); if (!map.hasLayer(dotTip)) dotTip.addTo(map); } else dotTip.remove();
+  });
+});
+map.on("mouseout zoomstart movestart", () => dotTip.remove());
+let selRing = null, clickAreas = [];
+// One size for every dot, smaller when zoomed out so area borders stay readable.
+const dotR = () => { const z = map.getZoom(); return z <= 10 ? 2 : z <= 11 ? 2.5 : z <= 12 ? 3.5 : z <= 13 ? 4.5 : 5.5; };
+const COLORS = {
+  delta: { title: () => `Net add ${PER[S.p]}`, v: o => o.dl[S.p], bins: [["--dot-down", "ลดลง", v => v < 0], ["--dot-flat", "ทรงตัว", v => v === 0], ["--dot-up", "เพิ่มขึ้น", v => v > 0]] },
+  // who wins between True and AIS+3BB: True's share of the two (OOKLA tests)
+  share: { title: () => "ใครนำ True หรือ AIS+3BB (OOKLA)", v: o => o.ot + o.oa ? o.ot / (o.ot + o.oa) : null, bins: [["--s1", "AIS+3BB นำชัด", v => v < .4], ["--s2", "AIS+3BB นำเล็กน้อย", v => v < .5], ["--s3", "True นำเล็กน้อย", v => v < .6], ["--s4", "True นำชัด", () => true]] },
+  util: { title: () => "Port util (ใช้แล้ว)", v: o => o.util, bins: [["--u1", "ต่ำกว่า 40%", v => v < .4], ["--u2", "40 ถึง 60%", v => v < .6], ["--u3", "60 ถึง 80%", v => v < .8], ["--u4", "80% ขึ้นไป", () => true]] },
+  free: { title: () => "Port ว่าง (FTTH)", v: o => o.port ? o.av ?? 0 : null, bins: [["--u1", "ไม่มีว่าง", v => v <= 0], ["--u2", "1 ถึง 9", v => v < 10], ["--u3", "10 ถึง 49", v => v < 50], ["--u4", "50 ขึ้นไป", () => true]] },
+  churn: { title: () => "Churn ต่อเดือน", v: o => o.churnRate, bins: [["--h1", "ต่ำกว่า 0.5%", v => v < .005], ["--h2", "0.5 ถึง 1%", v => v < .01], ["--h3", "1 ถึง 2%", v => v < .02], ["--h4", "2% ขึ้นไป", () => true]] },
+};
+
+// Areas sit under the canvas dots, which swallow pointer events, so area clicks use point-in-polygon on the map click.
+function inRing(x, y, ring) { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function inGeom(lng, lat, g) { const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates; return polys.some(p => inRing(lng, lat, p[0]) && !p.slice(1).some(h => inRing(lng, lat, h))); }
+
+function drawAreas() {
+  areaLayer.clearLayers(); labelLayer.clearLayers(); clickAreas = [];
+  const line = css("--area-line"), acc = css("--accent"), fill = css("--area-fill");
+  const add = (g, st) => L.geoJSON(g, { pane: "areas", interactive: false, style: st }).addTo(areaLayer);
+  const label = (pt, text, big) => L.tooltip({ permanent: true, direction: "center", className: "area-label" + (big ? " big" : ""), interactive: false }).setLatLng(pt).setContent(esc(text)).addTo(labelLayer);
+  if (S.pbh == null) {
+    for (const f of B.pbh) {
+      add(f.g, { color: acc, weight: 2.5, fillColor: fill, fillOpacity: .06 });
+      label(f.c, pbhShort(f.p).split(",")[0], true);
+      clickAreas.push({ g: f.g, go: () => setScope(f.p, null, null) });
+    }
+    return;
+  }
+  for (const f of B.pbh) if (f.p !== S.pbh) add(f.g, { color: line, weight: 1, opacity: .35, fill: false });
+  for (const f of B.sub.filter(f => f.p === S.pbh && (!S.dist || f.d === S.dist))) {
+    const on = S.sub === f.s;
+    add(f.g, { color: on ? acc : line, weight: on ? 3 : 1.2, opacity: on ? 1 : .85, fillColor: fill, fillOpacity: on ? .1 : .02 });
+    if (S.dist) label(f.c, f.s, false);
+    clickAreas.push({ g: f.g, current: on, go: () => setScope(S.pbh, f.d, f.s) });
+  }
+  for (const f of B.dist.filter(f => f.p === S.pbh)) {
+    const on = S.dist === f.d;
+    add(f.g, { color: on && !S.sub ? acc : line, weight: on ? 3 : 2, opacity: S.dist && !on ? .45 : 1, fill: false });
+    if (!S.dist) label(f.c, f.d, true);
+    if (S.dist && !on) clickAreas.push({ g: f.g, go: () => setScope(S.pbh, f.d, null) });
+  }
+  const me = B.pbh.find(f => f.p === S.pbh);
+  if (me && !S.dist) add(me.g, { color: acc, weight: 3, fill: false });
+}
+map.on("zoomend", () => { if (S.tab === "map") drawSelRing(); });
+// Clicking the chosen subdistrict again, or anywhere outside the current area, goes back one level.
+function goUp() { if (S.sub) setScope(S.pbh, S.dist, null); else if (S.dist) setScope(S.pbh, null, null); else if (S.pbh != null && LOCK == null) setScope(null, null, null); }
+// hide area labels that would overlap one already shown
+function declutter() {
+  const boxes = [];
+  labelLayer.eachLayer(t => { const el = t.getElement && t.getElement(); if (!el) return; el.style.visibility = ""; const r = el.getBoundingClientRect(); if (boxes.some(b => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom && r.bottom > b.top)) el.style.visibility = "hidden"; else boxes.push(r); });
+}
+map.on("zoomend moveend", () => requestAnimationFrame(declutter));
+map.on("click", e => {
+  const o = dots.hit(e.containerPoint, matchMedia("(pointer: coarse)").matches ? 10 : 3);
+  if (o) { select(o.ds + ":" + o.id, false); return; }
+  const hit = clickAreas.find(a => inGeom(e.latlng.lng, e.latlng.lat, a.g));
+  if (hit && !hit.current) hit.go(); else goUp();
+});
+
+// list filters (rise/drop, sale grade) apply to the dots and the list alike
+const mapRows = () => LAYERS[S.ds].rows.filter(o => inScope(o) && (S.f === "all" || (S.f === "down" ? o.dl[S.p] < 0 : o.dl[S.p] > 0)) && (!S.g || S.ds === "hpb" || o.saleGrade === S.g));
+const LIST_SORT = {
+  delta: [o => o.dl[S.p], 1, () => `${PER[S.p]} ลดลงมากสุดก่อน`, o => pill(o.dl[S.p])],
+  share: [o => o.otot ? o.ot / o.otot : null, 1, () => "True share ต่ำสุดก่อน", o => `True ${pct(o.ot / o.otot, 0)}`],
+  util: [o => o.av, -1, () => "port ว่างมากสุดก่อน", o => `ว่าง ${fmt(o.av)}`],
+  churn: [o => o.churnRate, -1, () => "churn สูงสุดก่อน", o => pct(o.churnRate, 2)],
+  free: [o => o.av, -1, () => "port ว่างมากสุดก่อน", o => `ว่าง ${fmt(o.av)}`],
+};
+function renderList() {
+  const el = $("#plist"), b = map.getBounds(), all = mapRows().filter(o => b.contains([o.lat, o.lng])), [f, dir, how, val] = LIST_SORT[S.c];
+  const xs = S.me ? all.map(o => ({ o, d: distKm(S.me, o) })).sort((x, y) => x.d - y.d) : all.filter(o => f(o) != null).sort((x, y) => (f(x) - f(y)) * dir).map(o => ({ o }));
+  const seg = (id, key, opts) => `<div class="seg" role="group" aria-label="${id}">${opts.map(([v, t]) => `<button type="button" data-${key}="${v}" aria-pressed="${S[key] === v}">${t}</button>`).join("")}</div>`;
+  el.innerHTML = `<header><div class="ph"><div><b>ในหน้าจอนี้ ${fmt(all.length)} จุด</b><small>${S.me ? "ใกล้ตำแหน่งของฉันก่อน" : how()}</small></div><button class="ghost sm" id="nearMe" type="button" aria-pressed="${!!S.me}">${S.me ? "เลิกใช้ตำแหน่ง" : "ใกล้ฉัน"}</button></div>
+    ${SALE ? "" : `<div class="fl">${seg("ตัวกรองการเปลี่ยนแปลง", "f", [["all", "ทุกจุด"], ["down", "ลดลง"], ["up", "เพิ่มขึ้น"]])}${S.ds === "hpb" ? "" : seg("เกรดขาย", "g", [["", "ทุกเกรด"], ["H", "เกรด H"], ["L", "เกรด L"]])}</div>`}</header>
+    ${xs.length ? `<ol>${xs.slice(0, 60).map(({ o, d }) => `<li><button type="button" data-sel="${o.ds}:${esc(o.id)}" class="${S.sel === o.ds + ":" + o.id ? "on" : ""}"><span><b title="${esc(o.name)}">${esc(shortName(o.name))}</b><small>ต.${esc(o.sub)}${d != null ? ", " + km(d) : ""}</small></span><span class="num">${val(o)}</span></button></li>`).join("")}</ol>${xs.length > 60 ? `<p class="note pad">แสดง 60 จุดแรกจาก ${fmt(xs.length)} ซูมเข้าเพื่อดูส่วนที่เหลือ</p>` : ""}` : `<p class="empty pad">ไม่มีจุดในหน้าจอนี้ ลองซูมออกหรือเปลี่ยนตัวกรอง</p>`}`;
+  el.querySelectorAll("li [data-sel]").forEach(x => x.onclick = () => select(x.dataset.sel, true));
+  el.querySelectorAll("[data-f]").forEach(x => x.onclick = () => { S.f = x.dataset.f; writeHash(); drawDots(); renderList(); renderCard(); });
+  el.querySelectorAll("[data-g]").forEach(x => x.onclick = () => { S.g = x.dataset.g; writeHash(); drawDots(); renderList(); renderCard(); });
+  $("#nearMe").onclick = toggleMe;
+}
+let listT;
+map.on("moveend", () => { if (S.tab === "map") { clearTimeout(listT); listT = setTimeout(renderList, 120); } });
+let meMark = null;
+function drawMe() {
+  if (meMark) { meMark.remove(); meMark = null; }
+  if (S.me) meMark = L.circleMarker(S.me, { renderer, radius: 7, color: css("--surface"), weight: 3, fillColor: css("--accent"), fillOpacity: 1, interactive: false }).addTo(map);
+}
+
+// in "who wins" mode True-led dots get a dark outline, so the side reads without hue
+const trueSide = o => S.c === "share" && o.ot + o.oa > 0 && o.ot / (o.ot + o.oa) >= .5;
+const tipHtml = o => SALE ? `<b>${esc(shortName(o.name))}</b><br>${esc(o.tech || "–")}, ว่าง ${fmt(o.av)}${o.fttcPort ? `, FTTC ว่าง ${fmt(o.fttcAv)}` : ""}<br>util ${pct(o.util, 0)}${o.dlAvg != null ? `, download ${mbps(o.dlAvg)} Mbps` : ""}` : `<b>${esc(shortName(o.name))}</b><br>Active ${fmt(o.act)} <span class="${cls(o.dl[S.p])}">${PER[S.p]} ${sgn(o.dl[S.p])}</span><br>True ${pct(o.otot ? o.ot / o.otot : null, 0)}, util ${pct(o.util, 0)}, churn ${pct(o.churnRate, 2)}`;
+function drawDots() {
+  dotTip.remove();
+  dots.setRows(mapRows());
+  const sc = COLORS[S.c];
+  $("#legend").innerHTML = `<b>${esc(sc.title())}</b><ul>${sc.bins.map(b => `<li><i style="--c:var(${b[0]})${S.c === "share" && /--s[34]/.test(b[0]) ? ";box-shadow:0 0 0 1px var(--ink)" : ""}"></i>${b[1]}</li>`).join("")}<li><i class="ring"></i>ไม่มีข้อมูล</li></ul>`;
+  document.querySelectorAll("#colorSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === S.c));
+}
+function renderCard() {
+  const a = agg(LAYERS[S.ds].rows.filter(inScope)), c = crumbList(), el = $("#card"), shown = S.f !== "all" || S.g ? mapRows().length : null;
+  const hint = S.pbh == null ? "คลิกพื้นที่ PBH เพื่อดูอำเภอและตำบล" : "คลิกตำบลเพื่อเลือก คลิกพื้นที่เดิมซ้ำหรือคลิกนอกพื้นที่เพื่อย้อนกลับ";
+  el.innerHTML = `${crumbHtml(c)}<h1>${esc(scopeName())}</h1>
+    <div class="row">${SALE ? `<div><small>Port ว่าง</small><b>${fmt(a.av)}</b></div><div><small>Util</small><b>${pct(a.util, 0)}</b></div><div><small>จุด</small><b>${fmt(a.n)}</b></div>` : `<div><small>Active</small><b>${fmt(a.act)}</b></div><div><small>${PER[S.p]}</small><b class="${cls(a.dl[S.p])}">${sgn(a.dl[S.p])}</b></div><div><small>เพิ่ม / ลด</small><b><span class="up">${fmt(a.up)}</span> / <span class="down">${fmt(a.down)}</span></b></div>`}</div>
+    ${shown != null ? `<p class="hint" style="display:block">ตัวกรองเปิดอยู่: แสดง ${fmt(shown)} จาก ${fmt(a.n)} จุด</p>` : ""}<p class="hint">${hint}</p>
+    <div class="acts"><button class="ghost sm mob" id="listBtn" type="button" aria-expanded="${$("#side").classList.contains("open")}">รายการจุด</button><button class="ghost sm" id="toDash" type="button">ดูตัวเลขพื้นที่นี้</button>${S.pbh != null && (LOCK == null || S.dist) ? `<button class="ghost sm" id="upOne" type="button">กลับไป ${esc(c[c.length - 2][0])}</button>` : ""}</div>`;
+  bindCrumbs(el, c);
+  $("#toDash").onclick = () => showTab("dash");
+  $("#listBtn").onclick = () => { $("#side").classList.toggle("open"); renderCard(); };
+  const up = $("#upOne"); if (up) up.onclick = goUp;
+}
+function fitScope() {
+  const area = S.sub ? B.sub.find(f => f.p === S.pbh && f.d === S.dist && f.s === S.sub) : S.dist ? B.dist.find(f => f.p === S.pbh && f.d === S.dist) : S.pbh != null ? B.pbh.find(f => f.p === S.pbh) : null;
+  let b;
+  if (area) b = L.geoJSON(area.g).getBounds();
+  else if (S.pbh == null && B.pbh.length) b = L.geoJSON({ type: "GeometryCollection", geometries: B.pbh.map(f => f.g) }).getBounds();
+  else { const pts = LAYERS[S.ds].rows.filter(inScope).map(o => [o.lat, o.lng]); if (!pts.length) return; b = L.latLngBounds(pts); }
+  const narrow = innerWidth < 760;
+  map.flyToBounds(b, { duration: reduced() ? 0 : .6, paddingTopLeft: narrow ? [10, 150] : [370, 20], paddingBottomRight: [20, 20], maxZoom: 16 });
+}
+
+// ---------- selection + drawer ----------
+const findSel = id => { if (!id) return null; const [ds, ...rest] = id.split(":"); const k = rest.join(":"); return LAYERS[ds]?.rows.find(o => o.id === k) || null; };
+function select(id, fly) {
+  const o = findSel(id); if (!o) return;
+  S.sel = id; if (S.ds !== "all" || o.ds === "hpb") S.ds = o.ds; S.tab = "map";
+  if (!inScope(o)) { S.pbh = o.pbh; S.dist = o.dist; S.sub = null; }
+  render();
+  if (fly) map.flyTo([o.lat, o.lng], Math.max(map.getZoom(), 16), { duration: reduced() ? 0 : .6 });
+  // on a phone the drawer covers the lower half: keep the chosen dot in the visible top part
+  if (innerWidth < 760) setTimeout(() => map.panBy([0, map.getSize().y * .25], { animate: !reduced() }), fly && !reduced() ? 650 : 0);
+}
+function drawSelRing() {
+  if (selRing) { selRing.remove(); selRing = null; }
+  const o = findSel(S.sel);
+  if (o) selRing = L.circleMarker([o.lat, o.lng], { renderer, radius: dotR() + 5, color: css("--accent"), weight: 3, fill: false, interactive: false }).addTo(map);
+}
+function closeDrawer() { S.sel = null; writeHash(); renderDrawer(); drawSelRing(); }
+function renderDrawer() {
+  const o = findSel(S.sel), el = $("#drawer");
+  if (!o) { el.hidden = true; el.innerHTML = ""; return; }
+  const L2 = LAYERS[o.ds];
+  const extra = o.ds === "hpb" ? `
+    <section class="sec chart"><h2>True share รายช่วง <span>${esc(D.hpb.meta.shareMonths[0])} ถึง ${esc(D.hpb.meta.shareMonths.at(-1))}</span></h2>${lineChart(o.shareTrend || [], D.hpb.meta.shareMonths, v => pct(v, 1))}</section>
+    <section class="sec chart"><h2>New connect รายเดือน <span>ล่าสุด ${esc(D.hpb.meta.ncMonths.at(-1))}</span></h2>${barChart((o.nc || []).slice(-12).map(v => v ?? 0), D.hpb.meta.ncMonths.slice(-12))}</section>` : "";
+  const parts = String(o.name).split(/\s*(?:,|_|\bBUILDING\s*:)\s*/).filter(Boolean);
+  const netRows = `<dt>เทคโนโลยี</dt><dd>${techTag(o)}</dd>
+      ${o.fttcPort ? `<dt>FTTC port / ว่าง</dt><dd class="num">${fmt(o.fttcPort)} / ${fmt(o.fttcAv)}</dd>` : ""}
+      <dt>Download True เฉลี่ย / สูงสุด</dt><dd class="num">${o.dlAvg != null ? `${mbps(o.dlAvg)} / ${mbps(o.dlMax)} Mbps` : "–"}</dd>`;
+  const body = SALE ? `<section class="sec"><dl class="kv">
+      <dt>Port ทั้งหมด (FTTH)</dt><dd class="num">${fmt(o.port)}</dd>
+      <dt>Port ว่าง (FTTH)</dt><dd class="num"><b>${fmt(o.av)}</b></dd>
+      <dt>Port util</dt><dd class="num">${pct(o.util)}</dd>
+      ${netRows}
+      <dt>${SIZE_LABEL[o.ds]}</dt><dd class="num">${fmt(o.size)}</dd>
+      ${o.kind ? `<dt>${KIND_LABEL[o.ds]}</dt><dd>${esc(o.kind)}</dd>` : ""}
+    </dl><p class="note">ความเร็วจากผลทดสอบ OOKLA ของลูกค้า True ในจุดนี้ ไม่ใช่ความเร็วแพ็กเกจ</p></section>` : null;
+  el.innerHTML = `<header><h3 title="${esc(o.name)}">${esc(shortName(o.name))}</h3><p>${DS[o.ds]} ${esc(o.id)}</p><p>${esc(D.pbhs[o.pbh].split(" : ")[0])} อ.${esc(o.dist)} ต.${esc(o.sub)}</p><button class="ghost" id="closeDrawer" type="button" aria-label="ปิดรายละเอียด">ปิด</button>
+      <p class="acts"><a class="ghost sm" href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" rel="noopener noreferrer">นำทางใน Google Maps</a>${S.me ? ` <span>ห่างจากคุณ ${km(distKm(S.me, o))}</span>` : ""}</p></header>
+    ${parts.length > 1 ? `<section class="sec"><details><summary>ดูชื่อทั้งหมด ${parts.length} แห่ง</summary><ul class="names">${parts.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details></section>` : ""}
+    ${body ?? `<section class="sec"><div class="deltas">${["wow", "mom", "m3", "ytd"].map(k => `<div><small>${PER[k]}</small><b class="num ${cls(o.dl[k])}">${sgn(o.dl[k])}</b></div>`).join("")}</div></section>
+    <section class="sec"><dl class="kv">
+      <dt>FTTH active (${L2.months.at(-1)})</dt><dd class="num">${fmt(o.act)}</dd>
+      <dt>Port ทั้งหมด</dt><dd class="num">${fmt(o.port)}</dd>
+      <dt>Port ว่าง</dt><dd class="num">${fmt(o.av)}</dd>
+      <dt>Port util</dt><dd class="num">${pct(o.util)}</dd>
+      ${netRows}
+      <dt>${SIZE_LABEL[o.ds]}</dt><dd class="num">${fmt(o.size)}</dd>
+      <dt>Churn ต่อเดือน</dt><dd class="num">${pct(o.churnRate, 2)} (${o.churn ?? "–"})</dd>
+      <dt>Fault ต่อ active</dt><dd class="num">${pct(o.faultRate, 2)} (${fmt(o.fault)})</dd>
+      ${o.kind ? `<dt>${KIND_LABEL[o.ds]}</dt><dd>${esc(o.kind)}</dd>` : ""}
+      ${o.grade ? `<dt>${o.ds === "hpb" ? "Final group" : "เกรด"}</dt><dd>${esc(o.grade)}</dd>` : ""}
+      ${o.win ? `<dt>ผู้นำ OOKLA</dt><dd>${esc(o.win)}</dd>` : ""}
+    </dl></section>
+    <section class="sec chart"><h2>FTTH active รายเดือน <span>${L2.months[0]} ถึง ${L2.months.at(-1)}</span></h2>${lineChart(o.s, L2.months)}</section>
+    <section class="sec"><h2>ส่วนแบ่งตามผล OOKLA <span>${o.otot ? fmt(o.otot) + " ผลทดสอบ" : ""}</span></h2>${shareBlock(o.ot, o.oa, o.on, o.otot)}</section>
+    ${extra}`}`;
+  el.hidden = false;
+  $("#closeDrawer").onclick = closeDrawer;
+}
+
+// ---------- render + navigation ----------
+function render() {
+  writeHash();
+  const L2 = LAYERS[S.ds];
+  document.querySelectorAll("#dsSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.ds === S.ds));
+  document.querySelectorAll("#perSeg button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.p === S.p); b.disabled = b.dataset.p === "wow" && !L2.hasWow; b.title = b.disabled ? "ชุดข้อมูลนี้ไม่มีตัวเลขรายสัปดาห์" : ""; });
+  document.querySelectorAll(".tabs-main button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab));
+  $("#perSeg").hidden = SALE;
+  document.querySelectorAll("#colorSeg button").forEach(b => b.hidden = SALE && !["util", "free"].includes(b.dataset.c));
+  $("#dash").hidden = S.tab !== "dash"; $("#mapView").hidden = S.tab !== "map";
+  if (S.tab === "dash") renderDash();
+  else { map.invalidateSize(); drawAreas(); drawDots(); renderCard(); drawSelRing(); renderDrawer(); drawMe(); renderList(); }
+}
+function setScope(pbh, dist, sub) {
+  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.sort = "act"; S.dir = -1;
+  if (S.sel && !inScope(findSel(S.sel) || {})) S.sel = null;
+  render();
+  if (S.tab === "map") fitScope(); else $("#dash").scrollTo({ top: 0 });
+}
+function showTab(t, fit) {
+  S.tab = t; render();
+  if (t === "map" && fit) fitScope();
+}
+
+// ---------- search ----------
+const INDEX = [];
+D.pbhs.forEach((p, i) => { if (ALL || i === LOCK) INDEX.push({ t: p, s: "PBH", k: "PBH", go: () => setScope(i, null, null) }); });
+{
+  const seen = new Set();
+  for (const o of LAYERS.hpb.rows.concat(LAYERS.village.rows, LAYERS.building.rows)) {
+    const dk = o.pbh + "|" + o.dist, sk = dk + "|" + o.sub;
+    if (!seen.has(dk)) { seen.add(dk); INDEX.push({ t: "อ." + o.dist, s: D.pbhs[o.pbh], k: "อำเภอ", go: () => setScope(o.pbh, o.dist, null) }); }
+    if (!seen.has(sk)) { seen.add(sk); INDEX.push({ t: "ต." + o.sub, s: "อ." + o.dist, k: "ตำบล", go: () => setScope(o.pbh, o.dist, o.sub) }); }
+  }
+  for (const ds of ["village", "building", "hpb"]) for (const o of LAYERS[ds].rows) INDEX.push({ t: o.name, s: `${o.id} อ.${o.dist} ต.${o.sub}`, k: DS[ds], go: () => select(ds + ":" + o.id, true) });
+  INDEX.forEach(e => e.n = (e.t + " " + e.s).toLowerCase());
+}
+const q = $("#q"), res = $("#results");
+let hits = [], cur = 0;
+function showResults() {
+  const v = q.value.trim().toLowerCase();
+  if (!v) { res.hidden = true; q.setAttribute("aria-expanded", "false"); return; }
+  const terms = v.split(/\s+/);
+  hits = INDEX.filter(e => terms.every(t => e.n.includes(t))).slice(0, 14);
+  cur = 0;
+  res.innerHTML = hits.length ? hits.map((e, i) => `<button class="res" role="option" data-i="${i}" aria-selected="${i === cur}" type="button"><span>${esc(e.t)}</span><small>${esc(e.s)}</small><em>${e.k}</em></button>`).join("") : `<p class="res-empty">ไม่พบ "${esc(q.value)}" ลองพิมพ์บางส่วนของชื่อ หรือรหัส</p>`;
+  res.hidden = false; q.setAttribute("aria-expanded", "true");
+  res.querySelectorAll(".res").forEach(b => b.onmousedown = e => { e.preventDefault(); pick(+b.dataset.i); });
+}
+function pick(i) { const e = hits[i]; if (!e) return; res.hidden = true; q.value = ""; q.blur(); e.go(); }
+q.addEventListener("input", showResults);
+q.addEventListener("keydown", e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); cur = (cur + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % Math.max(hits.length, 1); res.querySelectorAll(".res").forEach((b, i) => b.setAttribute("aria-selected", i === cur)); res.querySelector(`[data-i="${cur}"]`)?.scrollIntoView({ block: "nearest" }); }
+  else if (e.key === "Enter") pick(cur);
+  else if (e.key === "Escape") { q.value = ""; showResults(); }
+});
+q.addEventListener("blur", () => setTimeout(() => res.hidden = true, 120));
+document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } if (e.key === "Escape" && S.sel && document.activeElement !== q) closeDrawer(); });
+
+// ---------- chart tooltip ----------
+const ctip = $("#ctip");
+function showTip(el, x, y) {
+  ctip.classList.toggle("wide", !!el.dataset.info);
+  if (el.dataset.info) ctip.textContent = el.dataset.info;
+  else { const [a, b, c] = el.dataset.tip.split("|"); ctip.innerHTML = `${esc(a)}: <b>${esc(b)}</b>${c ? `<br><span class="flat">${esc(c)}</span>` : ""}`; }
+  ctip.hidden = false;
+  const w = ctip.offsetWidth;
+  ctip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 12)) + "px"; ctip.style.top = Math.max(8, y - ctip.offsetHeight - 10) + "px";
+}
+document.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; const t = e.target.closest?.("[data-tip],[data-info]"); if (t) showTip(t, e.clientX, e.clientY); else ctip.hidden = true; });
+document.addEventListener("focusin", e => { const t = e.target.closest?.("[data-tip],[data-info]"); if (t) { const r = t.getBoundingClientRect(); showTip(t, r.left + r.width / 2, r.top); } });
+document.addEventListener("focusout", () => { ctip.hidden = true; });
+document.addEventListener("scroll", () => { ctip.hidden = true; }, { capture: true, passive: true });
+
+// ---------- controls ----------
+document.querySelector(".tabs-main").onclick = e => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab, true); };
+$("#dsSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.ds = b.dataset.ds; S.sel = null; if (S.p === "wow" && !LAYERS[S.ds].hasWow) S.p = "mom"; render(); };
+$("#colorSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.c = b.dataset.c; writeHash(); drawDots(); };
+$("#perSeg").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S.p = b.dataset.p; render(); };
+function applyTheme(t) {
+  setTheme(t);
+  tiles.setUrl(tileUrl());
+}
+$("#themeBtn").onclick = e => wipeTheme(e.currentTarget, t => { applyTheme(t); render(); });
+
+$("#who").innerHTML = ME.preview ? `<span class="rolechip">พรีวิวในเครื่อง</span>` : `<b title="${esc(ME.email)}">${esc(ME.name || ME.email)}</b><span class="rolechip">${esc(ROLE_NAME[ROLE])}${LOCK != null ? " " + esc(pbhShort(LOCK)) : ""}</span><button class="ghost sm" id="signOut" type="button">ออกจากระบบ</button>`;
+if ($("#signOut")) $("#signOut").onclick = ME.signOut;
+
+let saved = "light"; try { saved = localStorage.getItem("bma-theme") || "light"; } catch {}
+applyTheme(saved);
+readHash();
+clampState();
+render();
+if (S.tab === "map") { const o = findSel(S.sel); if (o) { map.setView([o.lat, o.lng], 16); if (innerWidth < 760) map.panBy([0, map.getSize().y * .25], { animate: false }); } else fitScope(); }
+}
+
+// ---------- start: local preview (data in the file) or Google sign-in, then data from the Sheet ----------
+// The page itself holds no data. Every open needs a verified Google sign-in; the backend then returns only the packages
+// this user's role may see. The token lives in memory only: closing the tab signs out. While the page is open the
+// sign-in is renewed about every 50 minutes; if that fails, or the tab sat hidden for 30 minutes, the page locks.
+// The last data stays on this device encrypted with a key the server hands out only after sign-in, so a reopen
+// downloads a few bytes instead of the whole set, and the stored copy is unreadable without signing in.
+const SYNC_URL = "REPLACE_WITH_WEB_APP_URL"; // filled in by sync/push.py --page (also pins connect-src in the CSP above)
+const CLIENT_ID = "REPLACE_WITH_CLIENT_ID"; // filled in by sync/push.py --page
+const RENEW_MS = 50 * 6e4, TOKEN_MS = 60 * 6e4, IDLE_MS = 30 * 6e4;
+const gid = id => document.getElementById(id);
+// light / dark: the new theme wipes across the screen in a circle from the button pressed (instant with reduced motion)
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("bma-theme", t); } catch {}
+  document.querySelectorAll(".theme").forEach(b => { b.innerHTML = t === "dark" ? `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span>โหมดสว่าง</span>` : `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg><span>โหมดมืด</span>`; b.setAttribute("aria-pressed", t === "dark"); b.title = t === "dark" ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"; });
+}
+// The new theme ripples out of the toggle pressed: a blob centred on the button whose wavy edge rotates as it grows,
+// then settles round as it covers the screen. Polygon keyframes with the same point count so they interpolate.
+function wipeTheme(btn, apply) {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(next);
+  const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
+  const N = 140, F = 48, MS = 1300, LOBES = 6, A = Math.min(70, far * .07);
+  const ease = x => (1 - Math.cos(Math.PI * x)) / 2;
+  const frames = [];
+  for (let f = 0; f <= F; f++) {
+    const u = f / F, R = ease(u) * (far + A + 8), amp = Math.min(A, R * .16) * Math.sin(Math.PI * u), ph = u * Math.PI * 1.4;
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const th = i / N * Math.PI * 2, rr = Math.max(0, R + amp * (Math.sin(LOBES * th + ph) * .85 + Math.sin((LOBES + 3) * th - ph * 1.5) * .15));
+      pts.push(`${(cx + rr * Math.cos(th)).toFixed(1)}px ${(cy + rr * Math.sin(th)).toFixed(1)}px`);
+    }
+    frames.push({ clipPath: `polygon(${pts.join(",")})` });
+  }
+  document.startViewTransition(() => apply(next)).ready.then(() => {
+    document.documentElement.animate(frames, { duration: MS, easing: "linear", pseudoElement: "::view-transition-new(root)" });
+    document.documentElement.animate({ filter: ["brightness(1)", "brightness(.82)"] }, { duration: MS, easing: "ease-in", pseudoElement: "::view-transition-old(root)" });
+  });
+}
+if (top !== self) { document.body.textContent = ""; throw new Error("framed"); } // never inside another site
+{ let t = "light"; try { t = localStorage.getItem("bma-theme") || "light"; } catch {} setTheme(t); }
+gid("gateTheme").onclick = e => wipeTheme(e.currentTarget, setTheme);
+
+const idb = mode => new Promise((ok, no) => { const r = indexedDB.open("bma-inventory", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result.transaction("kv", mode).objectStore("kv")); r.onerror = () => no(r.error); });
+const idbGet = k => idb("readonly").then(s => new Promise(ok => { const q = s.get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); })).catch(() => null);
+const idbSet = (k, v) => idb("readwrite").then(s => new Promise(ok => { const q = v == null ? s.delete(k) : s.put(v, k); q.onsuccess = q.onerror = () => ok(); })).catch(() => {});
+
+const b64bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const aesKey = k => crypto.subtle.importKey("raw", b64bytes(k), "AES-GCM", false, ["encrypt", "decrypt"]);
+async function seal(k, blobs) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv, ct: await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(k), new TextEncoder().encode(JSON.stringify(blobs))) }; }
+async function unseal(k, box) { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: box.iv }, await aesKey(k), box.ct))); }
+async function unpack(b64) { return JSON.parse(await new Response(new Blob([b64bytes(b64)]).stream().pipeThrough(new DecompressionStream("gzip"))).text()); }
+async function assemble(blobs) {
+  const parts = Object.fromEntries(await Promise.all(Object.entries(blobs).map(async ([k, v]) => [k, await unpack(v)])));
+  const D = parts.meta, B = { pbh: [], dist: [], sub: [] };
+  for (const ds of ["hpb", "village", "building"]) D[ds].rows = [];
+  D.region = parts.region || null;
+  for (const [k, v] of Object.entries(parts)) {
+    if (/^(full|sale):/.test(k)) for (const ds of ["hpb", "village", "building"]) for (const r of v[ds]) D[ds].rows.push(r);
+    if (k.startsWith("bounds:")) for (const l of ["pbh", "dist", "sub"]) B[l].push(...v[l]);
+  }
+  return { D, B };
+}
+async function api(body) {
+  let r;
+  try { r = await fetch(SYNC_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) }); }
+  catch { throw new Error("network"); }
+  const j = await r.json().catch(() => ({ ok: false, error: "server_error" }));
+  if (!j.ok) throw new Error(j.error || "server_error");
+  return j;
+}
+
+const DENIED = {
+  no_access: e => `บัญชี ${e || "นี้"} ยังไม่มีสิทธิ์ใช้งาน ส่งอีเมลนี้ให้ผู้ดูแลเพิ่มในรายชื่อผู้ใช้ แล้วลองใหม่`,
+  no_pbh: () => "บัญชีของคุณยังไม่ได้กำหนด PBH แจ้งผู้ดูแลให้ใส่ PBH ในรายชื่อผู้ใช้",
+  bad_role: () => "บทบาทของบัญชีนี้ในรายชื่อผู้ใช้ไม่ถูกต้อง แจ้งผู้ดูแลให้แก้เป็น ADMIN, RH, RO, PBH หรือ SALE",
+};
+const FAILED = {
+  network: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",
+  not_signed_in: "Google ยืนยันการเข้าสู่ระบบไม่สำเร็จ ลองกดเข้าสู่ระบบอีกครั้ง",
+  no_data: "ยังไม่มีข้อมูลในระบบ ผู้ดูแลต้องอัปโหลดข้อมูลก่อน",
+  busy: "ระบบมีผู้ใช้มากเกินไปชั่วครู่ ลองใหม่ในอีก 1 นาที",
+};
+function gate(state, msg) {
+  gid("gate").dataset.state = state; gid("gateStatus").textContent = msg || "";
+  gid("gate").hidden = false; gid("app").hidden = true;
+}
+const jwtEmail = t => { try { return JSON.parse(atob(t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email; } catch { return ""; } };
+
+let TOKEN = null, tokenAt = 0, booted = false, hiddenAt = 0;
+async function signOut() {
+  await idbSet("data", null);
+  try { google.accounts.id.disableAutoSelect(); } catch {}
+  history.replaceState(null, "", location.pathname);
+  location.reload();
+}
+// locking = reload: the token in memory is gone and the next load signs in again
+const lock = () => location.reload();
+function start(D, B, me) {
+  booted = true;
+  gid("gate").hidden = true; gid("app").hidden = false;
+  boot(D, B, { ...me, signOut, adminLog: me.preview ? null : () => api({ action: "adminLog", idToken: TOKEN }) });
+}
+async function load(have) {
+  const j = await api({ action: "getData", idToken: TOKEN, have });
+  if (j.same) {
+    if (booted) return;
+    try { return start(...Object.values(await assemble(await unseal(j.key, await idbGet("data")))), j.me); }
+    catch { await idbSet("data", null); return load(""); } // copy from another account or damaged: fetch fresh
+  }
+  const ready = assemble(j.blobs);
+  idbSet("data", { tag: j.tag, ...await seal(j.key, j.blobs) });
+  if (booted) lock(); // a new upload or a changed role while open: reopen on the new data
+  else start(...Object.values(await ready), j.me);
+}
+async function onCredential(resp) {
+  TOKEN = resp.credential; tokenAt = Date.now();
+  gid("gsiSlot").textContent = "";
+  if (!booted) gate("loading", "กำลังโหลดข้อมูล…");
+  try {
+    const cached = await idbGet("data");
+    await load(cached ? cached.tag : "");
+  } catch (e) {
+    const code = e.message;
+    if (DENIED[code]) {
+      await idbSet("data", null);
+      try { google.accounts.id.disableAutoSelect(); } catch {}
+      if (booted) { lock(); return; }
+      gate("denied", DENIED[code](jwtEmail(TOKEN)));
+    } else if (!booted) gate("error", FAILED[code] || "เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ ลองใหม่อีกครั้ง");
+  }
+}
+function loadGoogle(returning) {
+  const s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, auto_select: true, cancel_on_tap_outside: false, use_fedcm_for_prompt: true });
+    google.accounts.id.renderButton(gid("gsiBtn"), { theme: "outline", size: "large", shape: "pill", text: "signin_with", locale: "th", width: 300 });
+    google.accounts.id.prompt();
+    // a returning visitor is signed in silently; if Google does not, show the button
+    if (returning) setTimeout(() => { if (!TOKEN) gate("signin", ""); }, 3000);
+  };
+  s.onerror = () => gate("error", "โหลดปุ่มเข้าสู่ระบบของ Google ไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า");
+  document.head.append(s);
+}
+// keep the sign-in fresh while open; lock when it lapses or after a long time in the background
+setInterval(() => {
+  if (!booted || !TOKEN) return;
+  if (Date.now() - tokenAt > RENEW_MS) try { google.accounts.id.prompt(); } catch {}
+  if (Date.now() - tokenAt > TOKEN_MS) lock();
+}, 6e4);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (booted && TOKEN && hiddenAt && Date.now() - hiddenAt > IDLE_MS) lock();
+});
+(async () => {
+  if (window.BMA) { start(window.BMA, window.BOUNDS || { pbh: [], dist: [], sub: [] }, { role: "ADMIN", preview: true }); return; }
+  const returning = !!(await idbGet("data"));
+  gate(returning ? "loading" : "signin", returning ? "กำลังเข้าสู่ระบบ…" : "");
+  loadGoogle(returning);
+})();
+</script>
+</body>
+</html>
