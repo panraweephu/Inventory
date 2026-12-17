@@ -4,6 +4,8 @@
 !/.gitignore
 !/README.md
 !/index.html
+!/manifest.webmanifest
+!/icons/
 !/src/
 !/backend/
 !/sync/

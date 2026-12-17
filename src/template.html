@@ -7,6 +7,12 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="description" content="แดชบอร์ดภาพรวม FTTH ของ BMA West: Happy Block, หมู่บ้าน และอาคาร แยกตาม PBH อำเภอ ตำบล พร้อมแผนที่และขอบเขตพื้นที่">
 <title>BMA West ภาพรวม FTTH</title>
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c4bcf">
+<meta name="apple-mobile-web-app-title" content="BMA West">
 <style>
 /* Hallmark · shape: app screen · theme: custom (Linear-like hairline light, cobalt signal) · genre: modern-minimal
  * critique: a regional head reads the region's numbers on one tab, drills PBH > district > subdistrict, and opens any area on the map with its real border.
@@ -1123,7 +1129,7 @@ function saleView(rows) {
 }
 
 // ---------- admin: who uses it ----------
-const ROLE_NAME = { ADMIN: "ผู้ดูแลระบบ", RH: "ผู้บริหารภาค", RO: "Regional Operation", PBH: "PBH", SALE: "Direct sale" };
+const ROLE_NAME = { ADMIN: "ผู้ดูแลระบบ", RH: "ผู้บริหารภาค", RO: "Regional Operation", PBH: "PBH", CM: "CM", SALE: "Direct sale" };
 async function adminPanel() {
   const el = $("#adminPanel"); if (!el) return;
   if (el.innerHTML) { el.innerHTML = ""; $("#adminBtn").setAttribute("aria-pressed", "false"); return; }
@@ -1132,9 +1138,9 @@ async function adminPanel() {
   try {
     const j = await ME.adminLog();
     const pb = u => { if (!u.pbh) return "–"; const i = /^\d+$/.test(u.pbh) ? +u.pbh - 1 : D.pbhShort.findIndex(s => s.toLowerCase() === u.pbh.toLowerCase()); return i >= 0 ? esc(pbhShort(i)) : `<span class="down">${esc(u.pbh)} (ไม่ตรงกับ PBH ใด)</span>`; };
-    const ROLES_OK = ["ADMIN", "RH", "RO", "PBH", "SALE"];
-    const pbCell = u => !ROLES_OK.includes(u.role) ? "" : ["PBH", "SALE"].includes(u.role) ? (u.pbh ? pb(u) : `<span class="down">ยังไม่ได้ใส่ PBH</span>`) : "ทุก PBH";
-    const state = u => !u.active ? `<span class="flat">ปิด</span>` : !ROLES_OK.includes(u.role) ? `<span class="down">บทบาทไม่ถูกต้อง เข้าไม่ได้</span>` : ["PBH", "SALE"].includes(u.role) && (!u.pbh || /ไม่ตรง/.test(pb(u))) ? `<span class="down">PBH ไม่ถูกต้อง เข้าไม่ได้</span>` : "ใช้งาน";
+    const ROLES_OK = ["ADMIN", "RH", "RO", "PBH", "CM", "SALE"], AREA_ROLES = ["PBH", "CM", "SALE"];
+    const pbCell = u => !ROLES_OK.includes(u.role) ? "" : AREA_ROLES.includes(u.role) ? (u.pbh ? pb(u) : `<span class="down">ยังไม่ได้ใส่ PBH</span>`) : "ทุก PBH";
+    const state = u => !u.active ? `<span class="flat">ปิด</span>` : !ROLES_OK.includes(u.role) ? `<span class="down">บทบาทไม่ถูกต้อง เข้าไม่ได้</span>` : AREA_ROLES.includes(u.role) && (!u.pbh || /ไม่ตรง/.test(pb(u))) ? `<span class="down">PBH ไม่ถูกต้อง เข้าไม่ได้</span>` : "ใช้งาน";
     el.innerHTML = `<section class="panel mt adm"><h2>ผู้ใช้งาน <span>แก้รายชื่อในแท็บ Users ของ Google Sheet มีผลภายใน 1 นาที. อัปโหลดข้อมูลล่าสุด ${esc((j.pushedAt || "").slice(0, 16).replace("T", " "))}</span></h2><div class="cols">
       <div class="tscroll"><table><thead><tr><th>อีเมล</th><th class="l">บทบาท</th><th class="l">PBH</th><th class="l">สถานะ</th></tr></thead><tbody>${j.users.map(u => `<tr><td>${esc(u.email)}${u.name ? `<br><small class="flat">${esc(u.name)}</small>` : ""}</td><td class="l">${esc(ROLE_NAME[u.role] || u.role || "–")}</td><td class="l">${pbCell(u)}</td><td class="l">${state(u)}</td></tr>`).join("")}</tbody></table></div>
       <div class="tscroll"><table><thead><tr><th>เวลา</th><th class="l">อีเมล</th><th class="l">บทบาท</th><th class="l">ผล</th></tr></thead><tbody>${j.log.slice(0, 60).map(r => `<tr><td class="num">${esc(new Date(r[0]).toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }))}</td><td class="l">${esc(r[1])}</td><td class="l">${esc(r[2])}</td><td class="l ${/^ok/.test(r[3]) ? "" : "down"}">${esc(r[3])}</td></tr>`).join("") || `<tr><td colspan="4" class="flat">ยังไม่มีการเปิดใช้งาน</td></tr>`}</tbody></table></div></div></section>`;
@@ -1618,7 +1624,7 @@ async function api(body) {
 const DENIED = {
   no_access: e => `บัญชี ${e || "นี้"} ยังไม่มีสิทธิ์ใช้งาน ส่งอีเมลนี้ให้ผู้ดูแลเพิ่มในรายชื่อผู้ใช้ แล้วลองใหม่`,
   no_pbh: () => "บัญชีของคุณยังไม่ได้กำหนด PBH แจ้งผู้ดูแลให้ใส่ PBH ในรายชื่อผู้ใช้",
-  bad_role: () => "บทบาทของบัญชีนี้ในรายชื่อผู้ใช้ไม่ถูกต้อง แจ้งผู้ดูแลให้แก้เป็น ADMIN, RH, RO, PBH หรือ SALE",
+  bad_role: () => "บทบาทของบัญชีนี้ในรายชื่อผู้ใช้ไม่ถูกต้อง แจ้งผู้ดูแลให้แก้เป็น ADMIN, RH, RO, PBH, CM หรือ SALE",
 };
 const FAILED = {
   network: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่",

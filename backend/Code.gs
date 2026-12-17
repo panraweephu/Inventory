@@ -7,13 +7,13 @@
  * filters fields: it only chooses packages.
  *
  *   ADMIN, RH, RO  meta + region + full:<every PBH> + bounds:<every PBH>   (ADMIN also: adminLog)
- *   PBH            meta + region + full:<own PBH>   + bounds:<own PBH>
+ *   PBH, CM        meta + region + full:<own PBH>   + bounds:<own PBH>   (CM = under a PBH, same data)
  *   SALE           meta + sale:<own PBH> + bounds:<own PBH>   (no MKS, fault, churn, trends, grades)
  *
  * ── Tabs ────────────────────────────────────────────────────────────────────
  *   Users  email | role | pbh | name | active | note   (you edit this; created with a sample row on first use)
- *          role: ADMIN, RH, RO, PBH or SALE. pbh: the PBH short name (e.g. Pak Kret) or its number 1-8,
- *          needed for PBH and SALE. active: FALSE blocks the person without deleting the row.
+ *          role: ADMIN, RH, RO, PBH, CM or SALE. pbh: the PBH short name (e.g. Pak Kret) or its number 1-8,
+ *          needed for PBH, CM and SALE. active: FALSE blocks the person without deleting the row.
  *   Data   key | part | data   (written by push.py: gzip+base64 chunks, each prefixed "b")
  *   Meta   last upload: built / pushed time, PBH list
  *   Log    time | email | role | result   (one row per page open; ADMIN can read it in the page)
@@ -35,7 +35,8 @@
  */
 
 var ALL_ROLES = ["ADMIN", "RH", "RO"];
-var ROLES = ["ADMIN", "RH", "RO", "PBH", "SALE"];
+var ROLES = ["ADMIN", "RH", "RO", "PBH", "CM", "SALE"];
+var PBH_ROLES = ["PBH", "CM"]; // CM works under a PBH and sees exactly what that PBH sees
 var CACHE_SECONDS = 21600; // CacheService maximum (6 h); refilled from the Data tab on a miss
 var USERS_SECONDS = 60; // a Users tab edit takes effect within a minute
 var KEY_RE = /^(meta|region|(full|sale|bounds):\d{1,2})$/;
@@ -94,7 +95,7 @@ function getData_(b) {
   if (scope === "all") {
     keys.push("region");
     for (var p = 0; p < n; p++) keys.push("full:" + p, "bounds:" + p);
-  } else if (u.role === "PBH") keys.push("region", "full:" + u.pbh, "bounds:" + u.pbh);
+  } else if (PBH_ROLES.indexOf(u.role) !== -1) keys.push("region", "full:" + u.pbh, "bounds:" + u.pbh);
   else keys.push("sale:" + u.pbh, "bounds:" + u.pbh);
   var blobs = readBlobs_(keys, version);
   log_(email, u.role, "ok");
@@ -261,7 +262,7 @@ function readUsers_() {
   if (!sh) {
     sh = ss.insertSheet("Users");
     sh.appendRow(["email", "role", "pbh", "name", "active", "note"]);
-    sh.appendRow(["example@gmail.com", "SALE", "Pak Kret", "ชื่อตัวอย่าง", false, "ตัวอย่าง: role = ADMIN, RH, RO, PBH หรือ SALE. pbh ใส่ชื่อ PBH (เช่น Pak Kret) หรือเลข 1-8 สำหรับ PBH และ SALE. ลบแถวนี้ได้"]);
+    sh.appendRow(["example@gmail.com", "SALE", "Pak Kret", "ชื่อตัวอย่าง", false, "ตัวอย่าง: role = ADMIN, RH, RO, PBH, CM หรือ SALE. pbh ใส่ชื่อ PBH (เช่น Pak Kret) หรือเลข 1-8 สำหรับ PBH, CM และ SALE. ลบแถวนี้ได้"]);
   }
   var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim().toLowerCase(); });
   var col = function (n) { return h.indexOf(n); };
