@@ -115,7 +115,7 @@ button, input { font: inherit; color: inherit; }
 .brand b { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
 .brand span { color: var(--ink-3); font-size: 13px; }
 .tabs-main { display: inline-flex; gap: 4px; }
-.tabs-main button { border: 0; background: transparent; padding: 6px 12px; min-height: 36px; border-radius: var(--r-md); color: var(--ink-2); cursor: pointer; font-size: 15px; transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease); }
+.tabs-main button { white-space: nowrap; border: 0; background: transparent; padding: 6px 12px; min-height: 36px; border-radius: var(--r-md); color: var(--ink-2); cursor: pointer; font-size: 15px; transition: background-color var(--dur-micro) var(--ease), color var(--dur-micro) var(--ease); }
 .tabs-main button:hover { background: var(--surface-2); color: var(--ink); }
 .tabs-main button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .seg { display: inline-flex; padding: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); }
@@ -311,13 +311,23 @@ td.good { color: var(--true-c); font-weight: 600; }
 .drawer header h3 { margin: 0; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .drawer summary { cursor: pointer; color: var(--accent); font-size: 14px; }
 .drawer .names { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); max-height: 180px; overflow-y: auto; }
+.drawer header .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.drawer header details[open] { flex-basis: 100%; }
+.drawer summary.ghost { list-style: none; display: inline-flex; align-items: center; color: var(--ink); }
+.drawer summary.ghost::-webkit-details-marker { display: none; }
+.drawer h2 { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 8px; }
+.dstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dstats small { display: block; font-size: 12px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dstats b { display: block; font-size: 24px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.dstats .unit { display: inline; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.dstats .meter { margin-top: 6px; }
 .mapwrap:has(.drawer:not([hidden])) .leaflet-bottom.leaflet-right { right: 412px; }
 @media (max-width: 760px) { .mapwrap:has(.drawer:not([hidden])) .leaflet-bottom.leaflet-right { right: 0; display: none; } }
 .drawer header p { margin: 0; color: var(--ink-3); font-size: 13px; grid-column: 1; }
 .drawer header .ghost { grid-row: 1 / span 2; grid-column: 2; align-self: start; }
 .drawer .sec { padding: 14px 20px; border-bottom: 1px solid var(--line); }
 .drawer .sec:last-child { border-bottom: 0; }
-.drawer h2 { font-size: 15px; }
+
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; font-size: 14px; }
 .kv dt { color: var(--ink-3); } .kv dd { margin: 0; text-align: right; font-weight: 500; }
 .deltas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); text-align: center; }
@@ -377,7 +387,6 @@ td.good { color: var(--true-c); font-weight: 600; }
 .pad { padding: 8px 14px 12px; }
 .mob { display: none; }
 a.ghost { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
-.drawer header .acts { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .brief h2 .info, h2 .ttl .info { vertical-align: 0; }
 .toast { position: fixed; z-index: 2100; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--surface); border-radius: var(--r-md); padding: 8px 14px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
 
@@ -412,7 +421,6 @@ a.ghost { display: inline-flex; align-items: center; text-decoration: none; colo
 #gsiSlot:empty { display: none; }
 .adm table td { white-space: nowrap; }
 .adm .tscroll { max-height: 460px; overflow-y: auto; }
-.adm thead th { position: sticky; top: 0; background: var(--surface); }
 .techtag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--cap); background: var(--cap-soft); border-radius: var(--r-sm); padding: 0 7px; white-space: nowrap; }
 
 @media print {
@@ -458,7 +466,47 @@ a.ghost { display: inline-flex; align-items: center; text-decoration: none; colo
   .card { padding: 10px 12px; }
   .card .hint { display: none; }
   .legend { left: 8px; bottom: 8px; }
-  .drawer { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 55%; }
+  .drawer { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62%; }
+  .drawer header { padding: 12px 16px 10px; }
+  .drawer .sec { padding: 12px 16px; }
+  .dstats b { font-size: 21px; }
+}
+/* phone (and any short screen): the map's bottom controls stack above a one-line attribution; pinch replaces +/- */
+@media (max-width: 760px), (max-height: 500px) {
+  .leaflet-control-attribution { font-size: 10px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100vw; }
+  .legend { bottom: 22px; padding: 6px 10px; font-size: 12px; max-width: calc(100% - 16px); }
+  .legend b { margin-bottom: 4px; }
+  .leaflet-control-zoom { display: none; }
+  .mapseg .seg { max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
+}
+@media (max-width: 760px) {
+  .mapseg { bottom: calc(30px + var(--lh, 60px)); left: 8px; right: 8px; }
+}
+/* phone turned sideways: one-row bar, compact card on the left, colours top-right, details as a side panel */
+@media (max-height: 500px) and (orientation: landscape) {
+  .bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 6px 10px; gap: 8px; }
+  .ctrls { display: contents; }
+  .search { order: 0; flex: 0 0 200px; margin-left: 0; }
+  .brand span, .who b, .who .rolechip { display: none; }
+  .bar .ghost, .tabs-main button { min-height: 32px; padding: 4px 9px; font-size: 13px; }
+  .side { top: 8px; left: 8px; right: auto; bottom: auto; width: min(300px, 45%); max-height: calc(100% - 16px); }
+  .side:not(.open) .plist { display: none; }
+  .mob { display: inline-block; }
+  .card { padding: 8px 12px; }
+  .card h1 { font-size: 16px; }
+  .card .row { margin-top: 4px; gap: 14px; }
+  .card .row b { font-size: 15px; }
+  .card .hint { display: none; }
+  .card .acts { margin-top: 6px; }
+  .mapseg { top: 8px; right: 8px; bottom: auto; left: auto; }
+  .mapseg .seg { max-width: calc(100vw - min(300px, 45vw) - 32px); }
+  .mapwrap:has(.side.open) .legend { display: none; }
+  .side.open .card .row, .side.open .card h1 { display: none; }
+  .plist header { padding: 8px 10px; gap: 6px; }
+  .plist .fl { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .drawer { top: 8px; bottom: 8px; right: 8px; left: auto; width: min(360px, 55%); max-height: none; }
+  .mapwrap:has(.drawer:not([hidden])) .mapseg { display: none; }
+  .mapwrap:has(.drawer:not([hidden])) .side { display: flex; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
@@ -1919,7 +1967,9 @@ const DotLayer = L.Layer.extend({
     }
     const path = (xy, rad) => { ctx.beginPath(); for (let i = 0; i < xy.length; i += 2) { ctx.moveTo(xy[i] + rad, xy[i + 1]); ctx.arc(xy[i], xy[i + 1], rad, 0, 6.2832); } };
     ctx.globalAlpha = 1; ctx.lineWidth = 1.2; ctx.strokeStyle = css("--dot-flat"); path(hollow, r - .5); ctx.stroke();
-    groups.forEach((xy, i) => { if (!xy.length) return; path(xy, r); ctx.globalAlpha = .95; ctx.fillStyle = fills[i]; ctx.fill(); if (r > 3) { ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = css("--surface"); ctx.stroke(); } });
+    // neutral dots ("no change") first, so the dots that carry a signal sit on top
+    const order = sc.bins.map((b, i) => i).sort((a, b) => (sc.bins[b][0] === "--dot-flat") - (sc.bins[a][0] === "--dot-flat"));
+    order.map(i => [groups[i], i]).forEach(([xy, i]) => { if (!xy.length) return; path(xy, r); ctx.globalAlpha = .95; ctx.fillStyle = fills[i]; ctx.fill(); if (r > 3) { ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = css("--surface"); ctx.stroke(); } });
     if (ringed.length) { ctx.globalAlpha = 1; ctx.lineWidth = 1; ctx.strokeStyle = css("--ink"); path(ringed, r); ctx.stroke(); }
   },
   // nearest place within the dot radius (+ slack) of a container point
@@ -2042,6 +2092,7 @@ function drawDots() {
   const sc = COLORS[S.c];
   $("#legend").innerHTML = `<b>${esc(sc.title())}</b><ul>${sc.bins.map(b => `<li><i style="--c:var(${b[0]})${S.c === "share" && /--s[34]/.test(b[0]) ? ";box-shadow:0 0 0 1px var(--ink)" : ""}"></i>${b[1]}</li>`).join("")}<li><i class="ring"></i>ไม่มีข้อมูล</li></ul>`;
   document.querySelectorAll("#colorSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === S.c));
+  $("#mapView").style.setProperty("--lh", $("#legend").offsetHeight + "px"); // phone: colour buttons sit just above the legend
 }
 function renderCard() {
   const a = agg(LAYERS[S.ds].rows.filter(inScope)), c = crumbList(), el = $("#card"), shown = S.f !== "all" || S.g ? mapRows().length : null;
@@ -2090,34 +2141,33 @@ function renderDrawer() {
     <section class="sec chart"><h2>True share รายช่วง <span>${esc(D.hpb.meta.shareMonths[0])} ถึง ${esc(D.hpb.meta.shareMonths.at(-1))}</span></h2>${lineChart(o.shareTrend || [], D.hpb.meta.shareMonths, v => pct(v, 1))}</section>
     <section class="sec chart"><h2>New connect รายเดือน <span>ล่าสุด ${esc(D.hpb.meta.ncMonths.at(-1))}</span></h2>${barChart((o.nc || []).slice(-12).map(v => v ?? 0), D.hpb.meta.ncMonths.slice(-12))}</section>` : "";
   const parts = String(o.name).split(/\s*(?:,|_|\bBUILDING\s*:)\s*/).filter(Boolean);
-  const netRows = `<dt>เทคโนโลยี</dt><dd>${techTag(o)}</dd>
-      ${o.fttcPort ? `<dt>FTTC port / ว่าง</dt><dd class="num">${fmt(o.fttcPort)} / ${fmt(o.fttcAv)}</dd>` : ""}
-      <dt>Download True เฉลี่ย / สูงสุด</dt><dd class="num">${o.dlAvg != null ? `${mbps(o.dlAvg)} / ${mbps(o.dlMax)} Mbps` : "–"}</dd>`;
-  const body = SALE ? `<section class="sec"><dl class="kv">
+  // the three numbers people look for first, then the rest in named groups
+  const stat = (label, value, extra = "") => `<div><small>${label}</small><b class="num">${value}</b>${extra}</div>`;
+  const meter = `<div class="meter" role="img" aria-label="ใช้แล้ว ${pct(o.util)}"><i style="width:${Math.min(100, (o.util || 0) * 100)}%"></i></div>`;
+  const stats = SALE
+    ? stat("Port ว่าง", fmt(o.av)) + stat("Port util", pct(o.util, 0), meter) + stat("Download เฉลี่ย", o.dlAvg != null ? `${mbps(o.dlAvg)}<small class="unit"> Mbps</small>` : "–")
+    : stat(`Active <span class="flat">${L2.months.at(-1)}</span>`, fmt(o.act)) + stat("Port ว่าง", fmt(o.av)) + stat("Port util", pct(o.util, 0), meter);
+  const group = (title, rows) => rows.trim() ? `<section class="sec"><h2>${title}</h2><dl class="kv">${rows}</dl></section>` : "";
+  const net = group("โครงข่าย", `
       <dt>Port ทั้งหมด (FTTH)</dt><dd class="num">${fmt(o.port)}</dd>
-      <dt>Port ว่าง (FTTH)</dt><dd class="num"><b>${fmt(o.av)}</b></dd>
-      <dt>Port util</dt><dd class="num">${pct(o.util)}</dd>
-      ${netRows}
+      <dt>เทคโนโลยี</dt><dd>${techTag(o)}</dd>
+      ${o.fttcPort ? `<dt>FTTC port / ว่าง</dt><dd class="num">${fmt(o.fttcPort)} / ${fmt(o.fttcAv)}</dd>` : ""}
+      <dt>Download True เฉลี่ย / สูงสุด</dt><dd class="num">${o.dlAvg != null ? `${mbps(o.dlAvg)} / ${mbps(o.dlMax)} Mbps` : "–"}</dd>`);
+  const place = group("ข้อมูลจุด", `
       <dt>${SIZE_LABEL[o.ds]}</dt><dd class="num">${fmt(o.size)}</dd>
       ${o.kind ? `<dt>${KIND_LABEL[o.ds]}</dt><dd>${esc(o.kind)}</dd>` : ""}
-    </dl><p class="note">ความเร็วจากผลทดสอบ OOKLA ของลูกค้า True ในจุดนี้ ไม่ใช่ความเร็วแพ็กเกจ</p></section>` : null;
-  el.innerHTML = `<header><h3 title="${esc(o.name)}">${esc(shortName(o.name))}</h3><p>${DS[o.ds]} ${esc(o.id)}</p><p>${esc(D.pbhs[o.pbh].split(" : ")[0])} อ.${esc(o.dist)} ต.${esc(o.sub)}</p><button class="ghost" id="closeDrawer" type="button" aria-label="ปิดรายละเอียด">ปิด</button>
-      <p class="acts"><a class="ghost sm" href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" rel="noopener noreferrer">นำทางใน Google Maps</a>${S.me ? ` <span>ห่างจากคุณ ${km(distKm(S.me, o))}</span>` : ""}</p></header>
-    ${parts.length > 1 ? `<section class="sec"><details><summary>ดูชื่อทั้งหมด ${parts.length} แห่ง</summary><ul class="names">${parts.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details></section>` : ""}
-    ${body ?? `<section class="sec"><div class="deltas">${["wow", "mom", "m3", "ytd"].map(k => `<div><small>${PER[k]}</small><b class="num ${cls(o.dl[k])}">${sgn(o.dl[k])}</b></div>`).join("")}</div></section>
-    <section class="sec"><dl class="kv">
-      <dt>FTTH active (${L2.months.at(-1)})</dt><dd class="num">${fmt(o.act)}</dd>
-      <dt>Port ทั้งหมด</dt><dd class="num">${fmt(o.port)}</dd>
-      <dt>Port ว่าง</dt><dd class="num">${fmt(o.av)}</dd>
-      <dt>Port util</dt><dd class="num">${pct(o.util)}</dd>
-      ${netRows}
-      <dt>${SIZE_LABEL[o.ds]}</dt><dd class="num">${fmt(o.size)}</dd>
-      <dt>Churn ต่อเดือน</dt><dd class="num">${pct(o.churnRate, 2)} (${o.churn ?? "–"})</dd>
-      <dt>Fault ต่อ active</dt><dd class="num">${pct(o.faultRate, 2)} (${fmt(o.fault)})</dd>
-      ${o.kind ? `<dt>${KIND_LABEL[o.ds]}</dt><dd>${esc(o.kind)}</dd>` : ""}
-      ${o.grade ? `<dt>${o.ds === "hpb" ? "Final group" : "เกรด"}</dt><dd>${esc(o.grade)}</dd>` : ""}
-      ${o.win ? `<dt>ผู้นำ OOKLA</dt><dd>${esc(o.win)}</dd>` : ""}
-    </dl></section>
+      ${!SALE && o.grade ? `<dt>${o.ds === "hpb" ? "Final group" : "เกรด"}</dt><dd>${esc(o.grade)}</dd>` : ""}`);
+  const care = SALE ? "" : group("ลูกค้าและคุณภาพ", `
+      <dt>Churn ต่อเดือน</dt><dd class="num">${pct(o.churnRate, 2)} <span class="flat">(${o.churn ?? "–"} ราย)</span></dd>
+      <dt>Fault ต่อ active</dt><dd class="num">${pct(o.faultRate, 2)} <span class="flat">(${fmt(o.fault)} ครั้ง)</span></dd>
+      ${o.win ? `<dt>ผู้นำ OOKLA</dt><dd>${esc(o.win)}</dd>` : ""}`);
+  el.innerHTML = `<header><h3 title="${esc(o.name)}">${esc(shortName(o.name))}</h3><button class="ghost" id="closeDrawer" type="button" aria-label="ปิดรายละเอียด">ปิด</button>
+      <p>${DS[o.ds]} ${esc(o.id)}, อ.${esc(o.dist)} ต.${esc(o.sub)}${S.me ? `, ห่างจากคุณ ${km(distKm(S.me, o))}` : ""}</p>
+      <div class="acts"><a class="ghost sm" href="https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}" target="_blank" rel="noopener noreferrer">นำทางใน Google Maps</a>${parts.length > 1 ? `<details><summary class="ghost sm">ชื่อทั้งหมด ${parts.length} แห่ง</summary><ul class="names">${parts.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}</div></header>
+    <section class="sec"><div class="dstats">${stats}</div></section>
+    ${SALE ? "" : `<section class="sec"><div class="deltas">${["wow", "mom", "m3", "ytd"].map(k => `<div><small>${PER[k]}</small><b class="num ${cls(o.dl[k])}">${sgn(o.dl[k])}</b></div>`).join("")}</div></section>`}
+    ${net}${care}${place}
+    ${SALE ? `<section class="sec"><p class="note">ความเร็วจากผลทดสอบ OOKLA ของลูกค้า True ในจุดนี้ ไม่ใช่ความเร็วแพ็กเกจ</p></section>` : `
     <section class="sec chart"><h2>FTTH active รายเดือน <span>${L2.months[0]} ถึง ${L2.months.at(-1)}</span></h2>${lineChart(o.s, L2.months)}</section>
     <section class="sec"><h2>ส่วนแบ่งตามผล OOKLA <span>${o.otot ? fmt(o.otot) + " ผลทดสอบ" : ""}</span></h2>${shareBlock(o.ot, o.oa, o.on, o.otot)}</section>
     ${extra}`}`;
