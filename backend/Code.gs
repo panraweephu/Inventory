@@ -12,6 +12,8 @@
  *
  * ── Tabs ────────────────────────────────────────────────────────────────────
  *   Users  email | role | pbh | name | active | note   (you edit this; created with a sample row on first use)
+ *          or the HR roster as is: GMAIL (and GMAIL 2) | Geo Function (PBH, Cluster Manager -> CM) | First Name |
+ *          Last Name, with pbh / active / role columns added. Gmail addresses match ignoring dots and capitals.
  *          role: ADMIN, RH, RO, PBH, CM or SALE. pbh: the PBH short name (e.g. Pak Kret) or its number 1-8,
  *          needed for PBH, CM and SALE. active: FALSE blocks the person without deleting the row.
  *   Data   key | part | data   (written by push.py: gzip+base64 chunks, each prefixed "b")
@@ -264,24 +266,45 @@ function readUsers_() {
     sh.appendRow(["email", "role", "pbh", "name", "active", "note"]);
     sh.appendRow(["example@gmail.com", "SALE", "Pak Kret", "ชื่อตัวอย่าง", false, "ตัวอย่าง: role = ADMIN, RH, RO, PBH, CM หรือ SALE. pbh ใส่ชื่อ PBH (เช่น Pak Kret) หรือเลข 1-8 สำหรับ PBH, CM และ SALE. ลบแถวนี้ได้"]);
   }
+  // Works with the short layout (email | role | pbh | name | active) or the HR roster as pasted:
+  // GMAIL (+ GMAIL 2) | Geo Function | First Name | Last Name ... plus role / pbh / active columns added by hand.
   var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim().toLowerCase(); });
-  var col = function (n) { return h.indexOf(n); };
-  var users = v.slice(1).filter(function (r) { return String(r[col("email")]).trim(); }).map(function (r) {
-    var active = col("active") === -1 ? true : r[col("active")];
-    return {
-      email: String(r[col("email")]).trim().toLowerCase(),
-      role: String(r[col("role")] || "").trim().toUpperCase(),
-      pbh: col("pbh") === -1 ? "" : String(r[col("pbh")]).trim(),
-      name: col("name") === -1 ? "" : String(r[col("name")]).trim(),
-      active: active === "" || active === true || String(active).toUpperCase() === "TRUE",
+  var col = function () { for (var i = 0; i < arguments.length; i++) { var k = h.indexOf(arguments[i]); if (k !== -1) return k; } return -1; };
+  var c = { email: col("email", "gmail"), email2: col("email 2", "gmail 2"), role: col("role"), func: col("geo function"), pbh: col("pbh"),
+            name: col("name"), first: col("first name"), last: col("last name"), active: col("active") };
+  var cell = function (r, k) { return c[k] === -1 ? "" : String(r[c[k]] == null ? "" : r[c[k]]).trim(); };
+  var users = [];
+  v.slice(1).forEach(function (r) {
+    var role = cell(r, "role") || roleFromFunction_(cell(r, "func")), active = c.active === -1 ? "" : r[c.active];
+    var u = {
+      role: role.toUpperCase(),
+      pbh: cell(r, "pbh"),
+      name: cell(r, "name") || (cell(r, "first") + " " + cell(r, "last")).trim(),
+      active: active === "" || active === true || String(active).trim().toUpperCase() === "TRUE",
     };
+    [cell(r, "email"), cell(r, "email2")].forEach(function (e) {
+      if (/@/.test(e)) users.push({ email: e.toLowerCase(), key: emailKey_(e), role: u.role, pbh: u.pbh, name: u.name, active: u.active });
+    });
   });
   cache.put("users", JSON.stringify(users), USERS_SECONDS);
   return users;
 }
 
+// HR "Geo Function" -> role. A value in the role column always wins.
+function roleFromFunction_(f) {
+  if (/^pbh$/i.test(f)) return "PBH";
+  if (/cluster\s*manager/i.test(f)) return "CM";
+  return f; // anything else must be a role name (ADMIN, RH, RO, SALE) or the person is refused
+}
+// Gmail ignores dots and anything after "+" in the name part, and capitals everywhere.
+function emailKey_(e) {
+  e = String(e).trim().toLowerCase();
+  var m = /^([^@]+)@(gmail\.com|googlemail\.com)$/.exec(e);
+  return m ? m[1].split("+")[0].replace(/\./g, "") + "@gmail.com" : e;
+}
+
 function findUser_(email) {
-  var e = String(email).toLowerCase(), u = readUsers_().filter(function (x) { return x.email === e; })[0];
+  var e = emailKey_(email), u = readUsers_().filter(function (x) { return x.key === e; })[0];
   if (!u || !u.active) return { ok: false, error: "no_access" };
   if (ROLES.indexOf(u.role) === -1) return { ok: false, error: "bad_role", role: u.role };
   var out = { ok: true, role: u.role, name: u.name, pbh: null };
