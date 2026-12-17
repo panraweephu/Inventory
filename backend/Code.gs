@@ -16,7 +16,8 @@
  *          needed for PBH, CM and SALE. active: FALSE blocks the person without deleting the row.
  *   Data   key | part | data   (written by push.py: gzip+base64 chunks, each prefixed "b")
  *   Meta   last upload: built / pushed time, PBH list
- *   Log    time | email | role | result   (one row per page open; ADMIN can read it in the page)
+ *   Log    time | email | role | result   (one row per page open; ADMIN can read it in the page). Keeps this
+ *          month and last month (Bangkok time): when a third month starts, the oldest month is deleted.
  *
  * ── Setup (once) ────────────────────────────────────────────────────────────
  *   1. In the Google Sheet: Extensions > Apps Script, paste this file as Code.gs.
@@ -122,7 +123,7 @@ function adminLog_(b) {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Log");
   var log = [];
   if (sh && sh.getLastRow() > 1) {
-    var from = Math.max(2, sh.getLastRow() - 199);
+    var from = Math.max(2, sh.getLastRow() - 499);
     log = sh.getRange(from, 1, sh.getLastRow() - from + 1, 4).getValues().reverse().map(function (r) {
       return [r[0] instanceof Date ? r[0].toISOString() : String(r[0]), String(r[1]), String(r[2]), String(r[3])];
     });
@@ -241,7 +242,6 @@ function pushCommit_(parts, meta) {
     warm[version + "|" + k] = data[k];
   });
   putAll_(CacheService.getScriptCache(), warm);
-  trimLog_(365); // keep the Log to the last 12 months, like the data
   var m = ss.getSheetByName("Meta") || ss.insertSheet("Meta");
   m.clear();
   m.getRange(1, 1, 4, 2).setValues([
@@ -295,10 +295,15 @@ function findUser_(email) {
   return out;
 }
 
-function trimLog_(days) {
-  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Log");
-  if (!sh || sh.getLastRow() < 2) return;
-  var cut = Date.now() - days * 864e5, t = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(), old = 0;
+// Keep this month and last month: everything before the 1st of last month (Bangkok, UTC+7) is deleted.
+// Runs once per new month, on the first page open of that month.
+function trimLog_(sh) {
+  var ym = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM"), props = PropertiesService.getScriptProperties();
+  if (props.getProperty("LOG_MONTH") === ym) return;
+  props.setProperty("LOG_MONTH", ym);
+  if (sh.getLastRow() < 2) return;
+  var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+  var cut = Date.UTC(y, m - 2, 1) - 7 * 3600e3, t = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues(), old = 0;
   while (old < t.length && new Date(t[old][0]).getTime() < cut) old++;
   if (old) sh.deleteRows(2, old);
 }
@@ -310,6 +315,7 @@ function log_(email, role, result) {
       sh = ss.insertSheet("Log");
       sh.appendRow(["time", "email", "role", "result"]);
     }
+    trimLog_(sh);
     sh.appendRow([new Date(), email, role, result]);
   } catch (e) {
     console.error(e); // a log failure never blocks the page

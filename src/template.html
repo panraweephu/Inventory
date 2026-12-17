@@ -409,8 +409,8 @@ a.ghost { display: inline-flex; align-items: center; text-decoration: none; colo
 .rolechip { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
 #gsiSlot:empty { display: none; }
 .adm table td { white-space: nowrap; }
-.adm .cols { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; }
-@media (max-width: 1100px) { .adm .cols { grid-template-columns: minmax(0, 1fr); } }
+.adm .tscroll { max-height: 460px; overflow-y: auto; }
+.adm thead th { position: sticky; top: 0; background: var(--surface); }
 .techtag { display: inline-block; font-size: 12px; font-weight: 600; color: var(--cap); background: var(--cap-soft); border-radius: var(--r-sm); padding: 0 7px; white-space: nowrap; }
 
 @media print {
@@ -1144,9 +1144,11 @@ async function adminPanel() {
     // Bangkok time, Gregorian year (th-TH alone gives the Buddhist year as "69")
     const when = s => { const d = new Date(s); return isNaN(d) ? "–" : d.toLocaleString("th-TH-u-ca-gregory", { timeZone: "Asia/Bangkok", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); };
     const RESULT = { "ok": "เข้าใช้งาน (โหลดข้อมูล)", "ok (device copy)": "เข้าใช้งาน (ข้อมูลในเครื่องยังใหม่)", "ok (cached)": "เข้าใช้งาน", no_access: "ไม่มีสิทธิ์", no_pbh: "ยังไม่ได้ใส่ PBH", bad_role: "บทบาทไม่ถูกต้อง" };
-    el.innerHTML = `<section class="panel mt adm"><h2>ผู้ใช้งาน <span>แก้รายชื่อในแท็บ Users ของ Google Sheet มีผลภายใน 1 นาที. อัปโหลดข้อมูลล่าสุด ${esc(when(j.pushedAt))}</span></h2><div class="cols">
-      <div class="tscroll"><table><thead><tr><th>อีเมล</th><th class="l">บทบาท</th><th class="l">PBH</th><th class="l">สถานะ</th></tr></thead><tbody>${j.users.map(u => `<tr><td>${esc(u.email)}${u.name ? `<br><small class="flat">${esc(u.name)}</small>` : ""}</td><td class="l">${esc(ROLE_NAME[u.role] || u.role || "–")}</td><td class="l">${pbCell(u)}</td><td class="l">${state(u)}</td></tr>`).join("")}</tbody></table></div>
-      <div class="tscroll"><table><thead><tr><th>เวลา</th><th class="l">อีเมล</th><th class="l">บทบาท</th><th class="l">ผล</th></tr></thead><tbody>${j.log.slice(0, 60).map(r => `<tr><td class="num">${esc(when(r[0]))}</td><td class="l">${esc(r[1])}</td><td class="l">${esc(ROLE_NAME[r[2]] || r[2] || "–")}</td><td class="l ${/^ok/.test(r[3]) ? "" : "down"}">${esc(RESULT[r[3]] || r[3])}</td></tr>`).join("") || `<tr><td colspan="4" class="flat">ยังไม่มีการเปิดใช้งาน</td></tr>`}</tbody></table></div></div></section>`;
+    const nOn = j.users.filter(u => u.active).length;
+    el.innerHTML = `<section class="panel mt adm"><h2>รายชื่อผู้ใช้ <span>${fmt(j.users.length)} คน, ใช้งาน ${fmt(nOn)}. แก้ในแท็บ Users ของ Google Sheet มีผลภายใน 1 นาที</span></h2>
+      <div class="tscroll"><table><thead><tr><th>อีเมล</th><th class="l">บทบาท</th><th class="l">PBH</th><th class="l">สถานะ</th></tr></thead><tbody>${j.users.map(u => `<tr><td>${esc(u.email)}${u.name ? `<br><small class="flat">${esc(u.name)}</small>` : ""}</td><td class="l">${esc(ROLE_NAME[u.role] || u.role || "–")}</td><td class="l">${pbCell(u)}</td><td class="l">${state(u)}</td></tr>`).join("")}</tbody></table></div></section>
+      <section class="panel mt adm"><h2>ประวัติการเข้าใช้ <span>แสดง ${fmt(j.log.length)} ครั้งล่าสุด, เก็บไว้เดือนนี้และเดือนก่อน. อัปโหลดข้อมูลล่าสุด ${esc(when(j.pushedAt))}</span></h2>
+      <div class="tscroll"><table><thead><tr><th>เวลา</th><th class="l">อีเมล</th><th class="l">บทบาท</th><th class="l">ผล</th></tr></thead><tbody>${j.log.map(r => `<tr><td class="num">${esc(when(r[0]))}</td><td class="l">${esc(r[1])}</td><td class="l">${esc(ROLE_NAME[r[2]] || r[2] || "–")}</td><td class="l ${/^ok/.test(r[3]) ? "" : "down"}">${esc(RESULT[r[3]] || r[3])}</td></tr>`).join("") || `<tr><td colspan="4" class="flat">ยังไม่มีการเปิดใช้งาน</td></tr>`}</tbody></table></div></section>`;
     addCsvButtons(el);
   } catch (e) { el.innerHTML = `<section class="panel mt"><p class="empty">โหลดรายชื่อไม่ได้ (${esc(e.message)}). ${e.message === "not_signed_in" ? "ออกจากระบบแล้วเข้าใหม่" : "ลองอีกครั้ง"}</p></section>`; }
 }
