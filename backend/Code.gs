@@ -44,6 +44,7 @@ function doGet() {
   return json_({ ok: true });
 }
 
+var pushCaller_ = false;
 function doPost(e) {
   try {
     if (!e || !e.postData || e.postData.contents.length > 2000000) throw new Error("bad_request");
@@ -53,10 +54,11 @@ function doPost(e) {
     if (b.action === "adminLog") return json_(adminLog_(b));
     if (b.action === "pushBegin" || b.action === "pushRows" || b.action === "pushCommit") {
       requireSecret_(b.secret);
+      pushCaller_ = true;
       return json_(withLock_(function () {
         if (b.action === "pushBegin") return pushBegin_();
         if (b.action === "pushRows") return pushRows_(b.rows);
-        return pushCommit_(b.count, b.meta || {});
+        return pushCommit_(b.parts, b.meta || {});
       }));
     }
     return json_({ ok: false, error: "bad_action" });
@@ -207,15 +209,20 @@ function pushRows_(rows) {
   return { ok: true, rows: rows.length };
 }
 
-function pushCommit_(count, meta) {
+// parts = {key: number of cells} from push.py. Every key must have cells 0..n-1 in DataNew; a cell that arrived
+// twice (a retried request) is harmless because cells are read by key|part.
+function pushCommit_(parts, meta) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName("DataNew");
-  if (!sh || sh.getLastRow() - 1 !== count) throw new Error("bad_rows: expected " + count + " rows, DataNew has " + (sh ? sh.getLastRow() - 1 : 0));
-  var data = readDataTab_("DataNew"), parts = {};
-  Object.keys(data).forEach(function (k) {
-    var key = k.split("|")[0];
-    parts[key] = (parts[key] || 0) + 1;
+  if (!sh) throw new Error("bad_rows: no DataNew tab, call pushBegin first");
+  if (!parts || typeof parts !== "object") throw new Error("bad_rows: no parts list");
+  var data = readDataTab_("DataNew"), missing = [];
+  Object.keys(parts).forEach(function (key) {
+    if (!KEY_RE.test(key)) throw new Error("bad_rows: bad key " + key);
+    for (var i = 0; i < parts[key]; i++) if (data[key + "|" + i] == null) missing.push(key + "|" + i);
   });
+  if (missing.length) throw new Error("bad_rows: " + missing.length + " cells missing (" + missing.slice(0, 5).join(", ") + "), DataNew has " + (sh.getLastRow() - 1) + " rows");
+  var count = sh.getLastRow() - 1;
   var old = ss.getSheetByName("Data");
   if (old) ss.deleteSheet(old);
   sh.setName("Data");
@@ -372,6 +379,8 @@ function json_(o) {
 var CALLER_ERROR_RE = /^(forbidden|not_signed_in|no_access|no_pbh|bad_role|bad_rows|bad_action|bad_request|busy|no_data|data_incomplete)/;
 function errorResponse_(err) {
   var msg = String((err && err.message) || err);
+  // the details of an upload error only go to push.py (it holds the secret); everyone else gets the bare code
+  if (/^bad_rows/.test(msg) && pushCaller_) return json_({ ok: false, error: msg });
   if (CALLER_ERROR_RE.test(msg)) return json_({ ok: false, error: msg.split(":")[0] });
   console.error(msg);
   return json_({ ok: false, error: "server_error" });

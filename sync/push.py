@@ -197,7 +197,10 @@ def main():
         if r is not None:
             batch.append(r)
     print()
-    post(secret, "pushCommit", count=len(rows), meta={"builtAt": data["builtAt"], "pbhShort": [k for k, _ in PBHS]})
+    parts = {}
+    for key, _, _ in rows:
+        parts[key] = parts.get(key, 0) + 1
+    post(secret, "pushCommit", parts=parts, meta={"builtAt": data["builtAt"], "pbhShort": [k for k, _ in PBHS]})
     print("Done. Everyone sees the new data the next time they open the page.")
 
 
