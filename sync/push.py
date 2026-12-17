@@ -33,7 +33,7 @@ from build import PBHS, build_data, render_page  # noqa: E402  same loaders as t
 # The Apps Script web app and the Google Sign-In client. `--page` writes both into index.html (and the CSP),
 # so these two lines are the only place to change them. CLIENT_ID must match OAUTH_CLIENT_ID in the script's properties.
 SYNC_URL = "https://script.google.com/macros/s/AKfycbxoLKMtkJXrA4P2NtKD0PpJ9sudO0o1c08aybyEQUD_V7QB0xhvm2C4TC3v1y8MboKwKA/exec"
-CLIENT_ID = "901392336998-q3osh55eoravuqq9j2j9o5mtlthqlatr.apps.googleusercontent.com"
+CLIENT_ID = "872618916891-1lf6gs38m4t3kgvea541rle2f5cuhogf.apps.googleusercontent.com"
 SECRET_FILE = DASH / "Config" / "inventory_sync_secret.txt"
 CELL = 45000
 POST_BYTES = 400_000  # bigger POSTs come back as an opaque Google error page
