@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Inventory dashboard: reads the three BMA-West inventory files and uploads them to the Google Sheet the
+Inventory dashboard: reads the three BMA-West inventory files in Inventory/data and uploads them to the Google Sheet the
 Apps Script backend (backend/Code.gs) serves from. Local only: never called from the hosted page.
 
 What gets uploaded is already cut per role, so the backend only has to pick packages:

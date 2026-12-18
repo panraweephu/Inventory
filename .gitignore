@@ -11,6 +11,9 @@
 !/sync/
 /sync/*
 !/sync/push.py
+!/data/
+/data/*
+!/data/README.md
 *.xlsx
 *.xlsb
 *.csv
