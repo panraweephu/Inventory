@@ -160,6 +160,12 @@ h1 { text-wrap: balance; font-size: 26px; line-height: 1.2; margin: 0; font-weig
 .stat.lead dd { font-size: 30px; }
 .grid { display: grid; gap: 16px; margin-top: 16px; }
 .g-charts { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.techtbl { margin-top: 10px; }
+.techtbl .spark svg { display: block; width: 96px; height: 22px; overflow: visible; }
+.techtbl td.l { font-weight: 600; }
+.techtbl tr.total td { font-weight: 700; border-bottom: 1px solid var(--line-2); }
+.techtbl-note { font-size: 13px; margin: 8px 0 0; }
+@media (max-width: 600px) { .techtbl th:nth-child(2), .techtbl td:nth-child(2) { display: none; } .techtbl th, .techtbl td { padding-left: 3px; padding-right: 3px; } .techtbl .pill { padding-left: 5px; padding-right: 5px; } }
 .g-movers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .mt { margin-top: 16px; }
 h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -1276,7 +1282,7 @@ for (const key of ["hpb", "village", "building"]) {
     const o = {
       ds: key, id: r[0], name: r[1] || r[0], pbh: r[2], dist: r[3], sub: r[4], lat: r[5], lng: r[6], kind: r[7],
       size: r[8], port: r[9], av: r[10], s, churn: r[15], fault: r[16], shareTrend: r[19], nc: r[20], win: winName(r[21]), grade: r[22],
-      tech: r[25], dlAvg: r[26], dlMax: r[27], fttcPort: r[28], fttcAv: r[29],
+      tech: r[25], dlAvg: r[26], dlMax: r[27], fttcPort: r[28], fttcAv: r[29], sB: r[31] || null, sC: r[32] || null,
       act: r[30] ?? s[last] ?? null, ot: ook[0], oa: ook[1] + ook[2], on: ook[3], otot: ook[0] + ook[4], endY26: r[23], saleGrade: r[24],
     };
     o.dl = { wow: r[12], mom: key === "hpb" && r[13] != null ? r[13] : d(last, last - 1), m3: key === "hpb" && r[14] != null ? r[14] : d(last, last - 3), ytd: dec >= 0 ? d(last, dec) : null };
@@ -1296,8 +1302,8 @@ for (const key of ["hpb", "village", "building"]) {
   const V = LAYERS.village, Bd = LAYERS.building, months = V.months.filter(m => Bd.months.includes(m)), dec = ytdBase(months);
   const rows = [V, Bd].flatMap(L => { const idx = months.map(m => L.months.indexOf(m)); return L.rows.map(o => {
     const s = o.s.length ? idx.map(i => o.s[i] ?? null) : [], last = s.length - 1, d = (a, b) => s[a] != null && s[b] != null ? s[a] - s[b] : null;
-    const act = s.length ? s[last] : o.act;
-    return { ...o, s, act, dl: { wow: null, mom: d(last, last - 1), m3: d(last, last - 3), ytd: dec >= 0 ? d(last, dec) : null },
+    const act = s.length ? s[last] : o.act, pick = x => x && idx.map(i => x[i] ?? null);
+    return { ...o, s, act, sB: pick(o.sB), sC: pick(o.sC), dl: { wow: null, mom: d(last, last - 1), m3: d(last, last - 3), ytd: dec >= 0 ? d(last, dec) : null },
       util: o.port ? (act ?? 0) / o.port : null, churnRate: act ? (o.churn ?? 0) / act : null, faultRate: act ? (o.fault ?? 0) / act : null };
   }); });
   LAYERS.all = { rows, months, meta: { months, combined: true }, hasWow: false };
@@ -1388,7 +1394,9 @@ function monthly(rows, n) {
       prev = v;
     }
   }
-  return { net, tot };
+  // FTTB / FTTC active per month (villages and buildings only), summed the same way
+  const sum = key => tot.map((t, k) => t == null ? null : rows.reduce((a, o) => a + (o[key]?.[k] ?? 0), 0));
+  return { net, tot, tb: sum("sB"), tc: sum("sC") };
 }
 
 // ---------- charts (inline SVG) ----------
@@ -1762,11 +1770,22 @@ function moverLists(rows) {
   const none = S.p === "wow" && !L.hasWow ? "ชุดข้อมูลนี้ไม่มีตัวเลขรายสัปดาห์" : "ไม่มีในช่วงนี้";
   return `<div class="grid g-movers">${miniList(DS[S.ds] + "ที่ลดลงมากสุด", "down", PER[S.p], mv(-1), none)}${miniList(DS[S.ds] + "ที่เพิ่มขึ้นมากสุด", "up", PER[S.p], mv(1), none)}</div>`;
 }
+// All technologies first, then each one with its own changes. Happy Blocks only have FTTH by month.
+function activeCharts(m, L) {
+  const multi = L.rows.some(o => o.sB || o.sC), dec = ytdBase(L.months), n = L.months.length - 1;
+  const all = m.tot.map((v, k) => v == null ? null : v + (m.tb[k] ?? 0) + (m.tc[k] ?? 0));
+  const d = (s, a) => a >= 0 && s[n] != null && s[a] != null ? s[n] - s[a] : null;
+  const lines = (multi ? [["รวม", all], ["FTTH", m.tot], ["FTTB", m.tb], ["FTTC", m.tc]] : [["FTTH", m.tot]]).filter(([, s]) => s.some(v => v));
+  const row = ([k, s]) => `<tr${k === "รวม" ? ' class="total"' : ""}><td class="l">${k}</td><td>${spark(s, L.months)}</td><td class="num">${fmt(s[n])}</td><td class="num">${pill(d(s, n - 1))}</td><td class="num">${pill(d(s, n - 3))}</td><td class="num">${pill(d(s, dec))}</td></tr>`;
+  return `<h2>${multi ? "Active ทุกเทคโนโลยี" : "FTTH active"} รายเดือน <span>${L.months[0]} ถึง ${L.months[n]}</span></h2>${lineChart(multi ? all : m.tot, L.months, fmt, 520, 150)}
+    <div class="tscroll techtbl"><table><thead><tr><th class="l">เทคโนโลยี</th><th class="l">แนวโน้ม</th><th>${L.months[n]}</th><th>MoM</th><th>3 เดือน</th><th>YTD</th></tr></thead><tbody>${lines.map(row).join("")}</tbody></table></div>
+    ${multi || L !== LAYERS.hpb ? "" : `<p class="flat techtbl-note">ไฟล์ Happy Block มี active รายเดือนเฉพาะ FTTH ดู FTTB / FTTC ได้ในแท็บหมู่บ้าน อาคาร หรือภาพรวม</p>`}`;
+}
 function chartsRow(rows, L) {
   const m = monthly(rows, L.months.length), ss = shareSeries(LAYERS.hpb.rows.filter(inScope)), latest = L.months.at(-1);
   return `<div class="grid g-charts">
     <section class="panel chart"><h2>Net add รายเดือน <span>${L.months[1]} ถึง ${latest}</span></h2>${barChart(m.net, L.months.slice(1), 720, 300)}${gapNote()}</section>
-    <section class="panel chart"><h2>FTTH active รายเดือน <span>${L.months[0]} ถึง ${latest}</span></h2>${lineChart(m.tot, L.months, fmt, 520, 150)}
+    <section class="panel chart">${activeCharts(m, L)}
       <h2 class="mt">True share (OOKLA) รายช่วง <span>จาก Happy Block</span></h2>${lineChart(ss, D.hpb.meta.shareMonths, v => pct(v, 1), 520, 120)}</section>
   </div>`;
 }
