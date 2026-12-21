@@ -16,6 +16,8 @@
  *          Last Name, with pbh / active / role columns added. Gmail addresses match ignoring dots and capitals.
  *          role: ADMIN, RH, RO, PBH, CM or SALE. pbh: the PBH short name (e.g. Pak Kret) or its number 1-8,
  *          needed for PBH, CM and SALE. active: FALSE blocks the person without deleting the row.
+ *          area (optional): where the page opens, e.g. "ปากเกร็ด: คลองเกลือ, บางพูด; บางบัวทอง" (";" between districts,
+ *          ":" then the subdistricts; a district alone = all of it). Only a starting view: the data is still the PBH.
  *   Data   key | part | data   (written by push.py: gzip+base64 chunks, each prefixed "b")
  *   Meta   last upload: built / pushed time, PBH list
  *   Log    time | email | role | result   (one row per page open; ADMIN can read it in the page). Keeps this
@@ -88,7 +90,7 @@ function getData_(b) {
   var n = JSON.parse(props.getProperty("PBH_SHORT") || "[]").length;
   var scope = ALL_ROLES.indexOf(u.role) !== -1 ? "all" : u.role.toLowerCase() + ":" + u.pbh;
   var tag = version + "|" + scope;
-  var me = { email: email, name: u.name, role: u.role, pbh: u.pbh };
+  var me = { email: email, name: u.name, role: u.role, pbh: u.pbh, area: u.area };
   var key = deviceKey_(tag, email);
   if (b.have === tag) {
     log_(email, u.role, "ok (device copy)");
@@ -271,7 +273,7 @@ function readUsers_() {
   var v = sh.getDataRange().getValues(), h = v[0].map(function (x) { return String(x).trim().toLowerCase(); });
   var col = function () { for (var i = 0; i < arguments.length; i++) { var k = h.indexOf(arguments[i]); if (k !== -1) return k; } return -1; };
   var c = { email: col("email", "gmail"), email2: col("email 2", "gmail 2"), role: col("role"), func: col("geo function"), pbh: col("pbh"),
-            name: col("name"), first: col("first name"), last: col("last name"), active: col("active") };
+            name: col("name"), first: col("first name"), last: col("last name"), active: col("active"), area: col("area", "พื้นที่") };
   var cell = function (r, k) { return c[k] === -1 ? "" : String(r[c[k]] == null ? "" : r[c[k]]).trim(); };
   var users = [];
   v.slice(1).forEach(function (r) {
@@ -281,9 +283,10 @@ function readUsers_() {
       pbh: cell(r, "pbh"),
       name: cell(r, "name") || (cell(r, "first") + " " + cell(r, "last")).trim(),
       active: active === "" || active === true || String(active).trim().toUpperCase() === "TRUE",
+      area: cell(r, "area").slice(0, 3000), // "district: sub, sub; district" the page opens on; the data scope is still the PBH
     };
     [cell(r, "email"), cell(r, "email2")].forEach(function (e) {
-      if (/@/.test(e)) users.push({ email: e.toLowerCase(), key: emailKey_(e), role: u.role, pbh: u.pbh, name: u.name, active: u.active });
+      if (/@/.test(e)) users.push({ email: e.toLowerCase(), key: emailKey_(e), role: u.role, pbh: u.pbh, name: u.name, active: u.active, area: u.area });
     });
   });
   cache.put("users", JSON.stringify(users), USERS_SECONDS);
@@ -307,7 +310,7 @@ function findUser_(email) {
   var e = emailKey_(email), u = readUsers_().filter(function (x) { return x.key === e; })[0];
   if (!u || !u.active) return { ok: false, error: "no_access" };
   if (ROLES.indexOf(u.role) === -1) return { ok: false, error: "bad_role", role: u.role };
-  var out = { ok: true, role: u.role, name: u.name, pbh: null };
+  var out = { ok: true, role: u.role, name: u.name, pbh: null, area: u.area || "" };
   if (ALL_ROLES.indexOf(u.role) !== -1) return out;
   var list = JSON.parse(PropertiesService.getScriptProperties().getProperty("PBH_SHORT") || "[]");
   var want = u.pbh.toLowerCase(), i = -1;

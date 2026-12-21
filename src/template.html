@@ -641,7 +641,7 @@ for (const key of ["hpb", "village", "building"]) {
 const SOURCES = ["hpb", "village", "building"]; // the real files, for "data as of"
 
 // ---------- state (lives in the URL hash) ----------
-const S = { c: "delta", role: "rh", tab: "dash", ds: "hpb", p: "mom", pbh: null, dist: null, sub: null, sel: null, sort: "act", dir: -1, f: "all", g: "", cmp: null, me: null };
+const S = { c: "delta", role: "rh", tab: "dash", ds: "hpb", p: "mom", pbh: null, dist: null, sub: null, sel: null, sort: "act", dir: -1, f: "all", g: "", cmp: null, me: null, mine: false };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("tab") === "map") S.tab = "map";
@@ -650,18 +650,34 @@ function readHash() {
   if (PER[h.get("p")]) S.p = h.get("p");
   if (["delta", "share", "util", "churn", "free"].includes(h.get("c"))) S.c = h.get("c");
   S.pbh = h.has("pbh") ? +h.get("pbh") : null;
-  S.dist = h.get("dist"); S.sub = h.get("sub"); S.sel = h.get("sel");
+  S.dist = h.get("dist"); S.sub = h.get("sub"); S.sel = h.get("sel"); S.mine = h.get("mine") === "1";
   if (["down", "up"].includes(h.get("f"))) S.f = h.get("f");
   if (["H", "L"].includes(h.get("g"))) S.g = h.get("g");
   if (h.get("cmp")) { const k = h.get("cmp").split("~"); if (k.length === 2) S.cmp = k; }
   if (S.p === "wow" && !LAYERS[S.ds].hasWow) S.p = "mom";
   clampState();
 }
+// Home area from the Users tab: "district: sub, sub; district" (a district alone = all of it). The page opens on
+// "พื้นที่ของฉัน" (just those places, added up) and the button returns there; the whole PBH stays one click up.
+// Only a starting view: the data sent is still the whole PBH.
+const HOME = (() => {
+  const strip = x => (x || "").trim().replace(/^(เขต|อำเภอ|อ\.|แขวง|ตำบล|ต\.)\s*/, "");
+  const all = Object.values(LAYERS).flatMap(L => L.rows).filter(o => LOCK == null || o.pbh === LOCK), keys = new Set();
+  let pbh = null;
+  for (const part of String(ME.area || "").split(/[;\n]/)) {
+    const [d, subs = ""] = part.split(/[:/]/).map(x => x.trim()), dist = strip(d);
+    if (!dist) continue;
+    const want = subs.split(",").map(strip).filter(Boolean);
+    for (const o of all) if (o.dist === dist && (!want.length || want.includes(o.sub)) && (pbh == null || o.pbh === pbh)) { pbh = o.pbh; keys.add(o.dist + "|" + o.sub); }
+  }
+  return keys.size ? { pbh, keys } : null;
+})();
 // the hash is only a bookmark: a role never gets a view or area it may not see
 function clampState() {
   if (!VIEWS.includes(S.role)) S.role = VIEWS[0];
   if (S.pbh != null && !D.pbhs[S.pbh]) S.pbh = null;
   if (LOCK != null) S.pbh = LOCK;
+  if (!HOME || S.dist || S.pbh !== HOME.pbh) S.mine = false;
   if (SALE) { S.f = "all"; S.g = ""; S.cmp = null; if (!["util", "free"].includes(S.c)) S.c = "free"; }
 }
 function writeHash() {
@@ -669,14 +685,15 @@ function writeHash() {
   if (S.pbh != null) h.set("pbh", S.pbh);
   if (S.dist) h.set("dist", S.dist);
   if (S.sub) h.set("sub", S.sub);
+  if (S.mine) h.set("mine", "1");
   if (S.sel) h.set("sel", S.sel);
   if (S.f !== "all") h.set("f", S.f);
   if (S.g) h.set("g", S.g);
   if (S.cmp) h.set("cmp", S.cmp.join("~"));
   history.replaceState(null, "", "#" + h);
 }
-const inScope = o => (S.pbh == null || o.pbh === S.pbh) && (!S.dist || o.dist === S.dist) && (!S.sub || o.sub === S.sub);
-const scopeName = () => S.sub ? "ต." + S.sub : S.dist ? "อ." + S.dist : S.pbh != null ? D.pbhs[S.pbh] : "BMA West ทั้งภาค";
+const inScope = o => (S.pbh == null || o.pbh === S.pbh) && (!S.dist || o.dist === S.dist) && (!S.sub || o.sub === S.sub) && (!S.mine || HOME.keys.has(o.dist + "|" + o.sub));
+const scopeName = () => S.sub ? "ต." + S.sub : S.dist ? "อ." + S.dist : S.mine ? "พื้นที่ของฉัน" : S.pbh != null ? D.pbhs[S.pbh] : "BMA West ทั้งภาค";
 
 function agg(rows) {
   const a = { n: rows.length, act: 0, port: 0, actP: 0, av: 0, churn: 0, fault: 0, ot: 0, oa: 0, on: 0, otot: 0, up: 0, down: 0, dl: { wow: null, mom: null, m3: null, ytd: null } };
@@ -795,6 +812,7 @@ const ROLES = {
 function crumbList() {
   const c = LOCK == null ? [["BMA West", () => setScope(null, null, null)]] : [];
   if (S.pbh != null) c.push([pbhShort(S.pbh), () => setScope(S.pbh, null, null)]);
+  if (S.mine) c.push(["พื้นที่ของฉัน", () => {}]);
   if (S.dist) c.push(["อ." + S.dist, () => setScope(S.pbh, S.dist, null)]);
   if (S.sub) c.push(["ต." + S.sub, () => {}]);
   return c;
@@ -1243,7 +1261,7 @@ function renderDash() {
     body = (S.pbh == null ? `<p class="lede">เลือกพื้นที่ของคุณจากช่องค้นหา หรือเลือก PBH ในแผนที่ เพื่อให้รายการตรงกับพื้นที่ที่ดูแล</p>` : "") + salesView(rows);
   } else {
     const key = childKey(), groups = key ? groupBy(rows, o => o[key]) : [];
-    const rank = S.role === "pbh" && S.pbh != null && !S.dist ? pbhRanks() : null;
+    const rank = S.role === "pbh" && S.pbh != null && !S.dist && !S.mine ? pbhRanks() : null;
     body = brief(rows, a, key, groups) + kpiTiles(a, rows, rank) + chartsRow(rows, L)
       + (key ? `<section class="panel mt"><h2>Net add รายเดือน แยกตาม${key === "pbh" ? " " : ""}${childLabel[key]} <span>สีเขียวเพิ่ม สีแดงลด. คลิกแถวเพื่อเจาะลึก</span></h2>${heatmap(groups, L.months, key)}</section>` : "")
       + attention(rows, S.role === "rh" && S.pbh == null ? "dist" : "sub")
@@ -1397,7 +1415,7 @@ function drawAreas() {
 }
 map.on("zoomend", () => { if (S.tab === "map") drawSelRing(); });
 // Clicking the chosen subdistrict again, or anywhere outside the current area, goes back one level.
-function goUp() { if (S.sub) setScope(S.pbh, S.dist, null); else if (S.dist) setScope(S.pbh, null, null); else if (S.pbh != null && LOCK == null) setScope(null, null, null); }
+function goUp() { if (S.mine) setScope(S.pbh, null, null); else if (S.sub) setScope(S.pbh, S.dist, null); else if (S.dist) setScope(S.pbh, null, null); else if (S.pbh != null && LOCK == null) setScope(null, null, null); }
 // hide area labels that would overlap one already shown
 function declutter() {
   const boxes = [];
@@ -1464,10 +1482,10 @@ function renderCard() {
   const up = $("#upOne"); if (up) up.onclick = goUp;
 }
 function fitScope() {
-  const area = S.sub ? B.sub.find(f => f.p === S.pbh && f.d === S.dist && f.s === S.sub) : S.dist ? B.dist.find(f => f.p === S.pbh && f.d === S.dist) : S.pbh != null ? B.pbh.find(f => f.p === S.pbh) : null;
+  const area = S.mine ? null : S.sub ? B.sub.find(f => f.p === S.pbh && f.d === S.dist && f.s === S.sub) : S.dist ? B.dist.find(f => f.p === S.pbh && f.d === S.dist) : S.pbh != null ? B.pbh.find(f => f.p === S.pbh) : null;
   let b;
   if (area) b = L.geoJSON(area.g).getBounds();
-  else if (S.pbh == null && B.pbh.length) b = L.geoJSON({ type: "GeometryCollection", geometries: B.pbh.map(f => f.g) }).getBounds();
+  else if (S.pbh == null && !S.mine && B.pbh.length) b = L.geoJSON({ type: "GeometryCollection", geometries: B.pbh.map(f => f.g) }).getBounds();
   else { const pts = LAYERS[S.ds].rows.filter(inScope).map(o => [o.lat, o.lng]); if (!pts.length) return; b = L.latLngBounds(pts); }
   const narrow = innerWidth < 760;
   map.flyToBounds(b, { duration: reduced() ? 0 : .6, paddingTopLeft: narrow ? [10, 150] : [370, 20], paddingBottomRight: [20, 20], maxZoom: 16 });
@@ -1546,7 +1564,7 @@ function render() {
   else { map.invalidateSize(); drawAreas(); drawDots(); renderCard(); drawSelRing(); renderDrawer(); drawMe(); renderList(); }
 }
 function setScope(pbh, dist, sub) {
-  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.sort = "act"; S.dir = -1;
+  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.mine = false; S.sort = "act"; S.dir = -1;
   if (S.sel && !inScope(findSel(S.sel) || {})) S.sel = null;
   render();
   if (S.tab === "map") fitScope(); else $("#dash").scrollTo({ top: 0 });
@@ -1617,14 +1635,16 @@ function applyTheme(t) {
 }
 $("#themeBtn").onclick = e => wipeTheme(e.currentTarget, t => { applyTheme(t); render(); });
 
-$("#who").innerHTML = ME.preview ? `<span class="rolechip">พรีวิวในเครื่อง</span>` : `<b title="${esc(ME.email)}">${esc(ME.name || ME.email)}</b><span class="rolechip">${esc(ROLE_NAME[ROLE])}${LOCK != null ? " " + esc(pbhShort(LOCK)) : ""}</span><button class="ghost sm" id="signOut" type="button">ออกจากระบบ</button>`;
+$("#who").innerHTML = ME.preview ? `<span class="rolechip">พรีวิวในเครื่อง</span>` : `<b title="${esc(ME.email)}">${esc(ME.name || ME.email)}</b><span class="rolechip">${esc(ROLE_NAME[ROLE])}${LOCK != null ? " " + esc(pbhShort(LOCK)) : ""}</span>${HOME ? `<button class="ghost sm" id="homeBtn" type="button" title="${HOME.keys.size} ตำบลที่ดูแล">พื้นที่ของฉัน</button>` : ""}<button class="ghost sm" id="signOut" type="button">ออกจากระบบ</button>`;
 if ($("#signOut")) $("#signOut").onclick = ME.signOut;
 
 let saved = "light"; try { saved = localStorage.getItem("bma-theme") || "light"; } catch {}
 applyTheme(saved);
 readHash();
+if (HOME && !location.hash.slice(1)) { S.pbh = HOME.pbh; S.mine = true; }
 clampState();
 render();
+if ($("#homeBtn")) $("#homeBtn").onclick = () => { setScope(HOME.pbh, null, null); S.mine = true; render(); if (S.tab === "map") fitScope(); };
 if (S.tab === "map") { const o = findSel(S.sel); if (o) { map.setView([o.lat, o.lng], 16); if (innerWidth < 760) map.panBy([0, map.getSize().y * .25], { animate: false }); } else fitScope(); }
 }
 
