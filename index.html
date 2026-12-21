@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src https://script.google.com/macros/s/AKfycbxoLKMtkJXrA4P2NtKD0PpJ9sudO0o1c08aybyEQUD_V7QB0xhvm2C4TC3v1y8MboKwKA/exec https://script.googleusercontent.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data: https://server.arcgisonline.com; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="description" content="แดชบอร์ดภาพรวม FTTH ของ BMA West: Happy Block, หมู่บ้าน และอาคาร แยกตาม PBH อำเภอ ตำบล พร้อมแผนที่และขอบเขตพื้นที่">
-<title>BMA West ภาพรวม FTTH</title>
+<meta name="description" content="BMA West Inventory: แดชบอร์ด FTTH Happy Block, หมู่บ้าน และอาคาร แยกตาม PBH อำเภอ ตำบล พร้อมแผนที่และขอบเขตพื้นที่">
+<title>BMA West Inventory</title>
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1186,7 +1186,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <div class="toast" id="toast" role="status" hidden></div>
 <main class="gate" id="gate" hidden>
   <div class="gate-card">
-    <div class="gate-top"><div class="brand"><b>BMA West</b><span>ภาพรวม FTTH</span></div><button class="ghost sm theme" id="gateTheme" type="button" aria-label="สลับโหมดมืด / สว่าง"></button></div>
+    <div class="gate-top"><div class="brand"><b>BMA West</b><span>Inventory</span></div><button class="ghost sm theme" id="gateTheme" type="button" aria-label="สลับโหมดมืด / สว่าง"></button></div>
     <h1>เข้าสู่ระบบด้วย Gmail</h1>
     <p>ใช้บัญชีที่ผู้ดูแลเพิ่มไว้ในรายชื่อผู้ใช้ แล้วจะเห็นเฉพาะพื้นที่ที่คุณมีสิทธิ์</p>
     <div id="gsiBtn"></div>
@@ -1197,7 +1197,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </main>
 <div class="app" id="app" hidden>
   <header class="bar">
-    <div class="brand"><b>BMA West</b><span>ภาพรวม FTTH</span></div>
+    <div class="brand"><b>BMA West</b><span>Inventory</span></div>
     <div class="tabs-main" role="tablist" aria-label="มุมมอง">
       <button role="tab" id="tab-dash" data-tab="dash" aria-controls="dash">แดชบอร์ด</button>
       <button role="tab" id="tab-map" data-tab="map" aria-controls="mapView">แผนที่</button>
@@ -1249,7 +1249,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 // ME.role decides the views; the server already sent only what that role may see.
 function boot(D, B, ME) {
 const ROLE = ME.role, ALL = ["ADMIN", "RH", "RO"].includes(ROLE), SALE = ROLE === "SALE", LOCK = ALL ? null : ME.pbh;
-const VIEWS = ALL ? ["rh", "pbh", "sales"] : SALE ? ["sale"] : ["pbh", "sales"];
+let VIEWS = ALL ? ["rh", "pbh", "sales"] : SALE ? ["sale"] : ["pbh", "sales"]; // + "cm" below when the Users tab gives an area
 // Rolling window: YTD counts from the December before the latest month, share change from January of the latest year.
 const ytdBase = ms => ms.indexOf(`Dec ${String(+String(ms.at(-1)).slice(-2) - 1).padStart(2, "0")}`);
 const SH0 = "Jan-" + String(D.hpb.meta.shareMonths.at(-1)).slice(-2);
@@ -1318,7 +1318,7 @@ function readHash() {
   if (PER[h.get("p")]) S.p = h.get("p");
   if (["delta", "share", "util", "churn", "free"].includes(h.get("c"))) S.c = h.get("c");
   S.pbh = h.has("pbh") ? +h.get("pbh") : null;
-  S.dist = h.get("dist"); S.sub = h.get("sub"); S.sel = h.get("sel"); S.mine = h.get("mine") === "1";
+  S.dist = h.get("dist"); S.sub = h.get("sub"); S.sel = h.get("sel");
   if (["down", "up"].includes(h.get("f"))) S.f = h.get("f");
   if (["H", "L"].includes(h.get("g"))) S.g = h.get("g");
   if (h.get("cmp")) { const k = h.get("cmp").split("~"); if (k.length === 2) S.cmp = k; }
@@ -1340,12 +1340,15 @@ const HOME = (() => {
   }
   return keys.size ? { pbh, keys } : null;
 })();
+if (HOME && !ALL && !SALE) VIEWS = ["pbh", "cm", "sales"];
 // the hash is only a bookmark: a role never gets a view or area it may not see
 function clampState() {
   if (!VIEWS.includes(S.role)) S.role = VIEWS[0];
   if (S.pbh != null && !D.pbhs[S.pbh]) S.pbh = null;
   if (LOCK != null) S.pbh = LOCK;
-  if (!HOME || S.dist || S.pbh !== HOME.pbh) S.mine = false;
+  // the CM view = only the places in the Users-tab area, at any depth (district, subdistrict)
+  S.mine = !!HOME && S.role === "cm";
+  if (S.mine) S.pbh = HOME.pbh;
   if (SALE) { S.f = "all"; S.g = ""; S.cmp = null; if (!["util", "free"].includes(S.c)) S.c = "free"; }
 }
 function writeHash() {
@@ -1353,7 +1356,6 @@ function writeHash() {
   if (S.pbh != null) h.set("pbh", S.pbh);
   if (S.dist) h.set("dist", S.dist);
   if (S.sub) h.set("sub", S.sub);
-  if (S.mine) h.set("mine", "1");
   if (S.sel) h.set("sel", S.sel);
   if (S.f !== "all") h.set("f", S.f);
   if (S.g) h.set("g", S.g);
@@ -1475,12 +1477,13 @@ function shareBlock(t, a, n, tot) {
 const ROLES = {
   rh: ["ผู้บริหารภาค", "ภาพรวมทุก PBH ใครโต ใครลด ต้องจับตาที่ไหน"],
   pbh: ["PBH", "พื้นที่ของฉันเทียบ PBH อื่น อำเภอ ตำบลไหนต้องเร่ง"],
+  cm: ["CM", "เฉพาะตำบลที่ฉันดูแล ตัวเลขรวมเฉพาะพื้นที่ของฉัน"],
   sales: ["ฝ่ายขาย", "ขายที่ไหนดี ต้องรักษาลูกค้าที่ไหน"],
 };
 function crumbList() {
   const c = LOCK == null ? [["BMA West", () => setScope(null, null, null)]] : [];
-  if (S.pbh != null) c.push([pbhShort(S.pbh), () => setScope(S.pbh, null, null)]);
-  if (S.mine) c.push(["พื้นที่ของฉัน", () => {}]);
+  if (S.mine) c.push(["พื้นที่ของฉัน", () => setScope(S.pbh, null, null)]);
+  else if (S.pbh != null) c.push([pbhShort(S.pbh), () => setScope(S.pbh, null, null)]);
   if (S.dist) c.push(["อ." + S.dist, () => setScope(S.pbh, S.dist, null)]);
   if (S.sub) c.push(["ต." + S.sub, () => {}]);
   return c;
@@ -1952,7 +1955,7 @@ function renderDash() {
   el.querySelectorAll("button[data-area]").forEach(b => b.onclick = () => setScope(...JSON.parse(b.dataset.area)));
   const nm = $("#nearMeDash"); if (nm) nm.onclick = toggleMe;
   addCsvButtons(el);
-  el.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { S.role = b.dataset.role; render(); });
+  el.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { const was = S.mine; S.role = b.dataset.role; clampState(); if (was !== S.mine) { S.dist = S.sub = null; S.sel = null; } render(); });
   el.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => setScope(+b.dataset.pick, null, null));
   el.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { const k = b.dataset.sort; S.dir = S.sort === k ? -S.dir : (k === "name" ? 1 : -1); S.sort = k; renderDash(); });
   const onRow = (sel, go) => el.querySelectorAll(sel).forEach(tr => {
@@ -2083,7 +2086,7 @@ function drawAreas() {
 }
 map.on("zoomend", () => { if (S.tab === "map") drawSelRing(); });
 // Clicking the chosen subdistrict again, or anywhere outside the current area, goes back one level.
-function goUp() { if (S.mine) setScope(S.pbh, null, null); else if (S.sub) setScope(S.pbh, S.dist, null); else if (S.dist) setScope(S.pbh, null, null); else if (S.pbh != null && LOCK == null) setScope(null, null, null); }
+function goUp() { if (S.sub) setScope(S.pbh, S.dist, null); else if (S.dist) setScope(S.pbh, null, null); else if (S.pbh != null && LOCK == null) setScope(null, null, null); }
 // hide area labels that would overlap one already shown
 function declutter() {
   const boxes = [];
@@ -2150,7 +2153,7 @@ function renderCard() {
   const up = $("#upOne"); if (up) up.onclick = goUp;
 }
 function fitScope() {
-  const area = S.mine ? null : S.sub ? B.sub.find(f => f.p === S.pbh && f.d === S.dist && f.s === S.sub) : S.dist ? B.dist.find(f => f.p === S.pbh && f.d === S.dist) : S.pbh != null ? B.pbh.find(f => f.p === S.pbh) : null;
+  const area = S.mine && !S.sub && !S.dist ? null : S.sub ? B.sub.find(f => f.p === S.pbh && f.d === S.dist && f.s === S.sub) : S.dist ? B.dist.find(f => f.p === S.pbh && f.d === S.dist) : S.pbh != null ? B.pbh.find(f => f.p === S.pbh) : null;
   let b;
   if (area) b = L.geoJSON(area.g).getBounds();
   else if (S.pbh == null && !S.mine && B.pbh.length) b = L.geoJSON({ type: "GeometryCollection", geometries: B.pbh.map(f => f.g) }).getBounds();
@@ -2232,7 +2235,10 @@ function render() {
   else { map.invalidateSize(); drawAreas(); drawDots(); renderCard(); drawSelRing(); renderDrawer(); drawMe(); renderList(); }
 }
 function setScope(pbh, dist, sub) {
-  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.mine = false; S.sort = "act"; S.dir = -1;
+  // jumping (search, map) to a place outside the CM area switches to the whole-PBH view instead of showing nothing
+  if (S.mine && dist && ![...HOME.keys].some(k => k.startsWith(dist + "|") && (!sub || k === dist + "|" + sub))) S.role = "pbh";
+  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.sort = "act"; S.dir = -1;
+  clampState();
   if (S.sel && !inScope(findSel(S.sel) || {})) S.sel = null;
   render();
   if (S.tab === "map") fitScope(); else $("#dash").scrollTo({ top: 0 });
@@ -2303,16 +2309,15 @@ function applyTheme(t) {
 }
 $("#themeBtn").onclick = e => wipeTheme(e.currentTarget, t => { applyTheme(t); render(); });
 
-$("#who").innerHTML = ME.preview ? `<span class="rolechip">พรีวิวในเครื่อง</span>` : `<b title="${esc(ME.email)}">${esc(ME.name || ME.email)}</b><span class="rolechip">${esc(ROLE_NAME[ROLE])}${LOCK != null ? " " + esc(pbhShort(LOCK)) : ""}</span>${HOME ? `<button class="ghost sm" id="homeBtn" type="button" title="${HOME.keys.size} ตำบลที่ดูแล">พื้นที่ของฉัน</button>` : ""}<button class="ghost sm" id="signOut" type="button">ออกจากระบบ</button>`;
+$("#who").innerHTML = ME.preview ? `<span class="rolechip">พรีวิวในเครื่อง</span>` : `<b title="${esc(ME.email)}">${esc(ME.name || ME.email)}</b><span class="rolechip">${esc(ROLE_NAME[ROLE])}${LOCK != null ? " " + esc(pbhShort(LOCK)) : ""}</span><button class="ghost sm" id="signOut" type="button">ออกจากระบบ</button>`;
 if ($("#signOut")) $("#signOut").onclick = ME.signOut;
 
 let saved = "light"; try { saved = localStorage.getItem("bma-theme") || "light"; } catch {}
 applyTheme(saved);
 readHash();
-if (HOME && !location.hash.slice(1)) { S.pbh = HOME.pbh; S.mine = true; }
+if (HOME && VIEWS.includes("cm") && !location.hash.slice(1)) S.role = "cm";
 clampState();
 render();
-if ($("#homeBtn")) $("#homeBtn").onclick = () => { setScope(HOME.pbh, null, null); S.mine = true; render(); if (S.tab === "map") fitScope(); };
 if (S.tab === "map") { const o = findSel(S.sel); if (o) { map.setView([o.lat, o.lng], 16); if (innerWidth < 760) map.panBy([0, map.getSize().y * .25], { animate: false }); } else fitScope(); }
 }
 
