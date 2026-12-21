@@ -888,7 +888,9 @@ const INFO = {
 const info = k => `<button class="info" type="button" data-info="${esc(INFO[k])}" aria-label="วิธีคำนวณ">i</button>`;
 
 // ---------- links inside sentences ----------
-const lnkArea = (arr, text) => `<button class="lnk" type="button" data-area="${esc(JSON.stringify(arr))}">${esc(text)}</button>`;
+// a link to the area already on screen is plain text: clicking it would do nothing
+const isHere = a => a[0] === S.pbh && (a[1] ?? null) === (S.dist ?? null) && (a[2] ?? null) === (S.sub ?? null);
+const lnkArea = (arr, text) => isHere(arr) ? `<b>${esc(text)}</b>` : `<button class="lnk" type="button" data-area="${esc(JSON.stringify(arr))}">${esc(text)}</button>`;
 const lnkSel = o => `<button class="lnk" type="button" data-sel-btn="${o.ds}:${esc(o.id)}" title="${esc(o.name)}">${esc(shortName(o.name))}</button>`;
 
 // ---------- how fresh each source is ----------
@@ -1132,8 +1134,8 @@ function attention(rows, level) {
   const merged = new Map();
   for (const it of items) { const k = area(it.g); if (!merged.has(k)) merged.set(k, { g: it.g, tags: [], vals: [] }); const m = merged.get(k); m.tags.push(`<span class="tag k-${it.kind}">${it.tag}</span>`); m.vals.push(`<span>${it.v}</span>`); }
   if (!items.length) return `<section class="panel mt"><h2>ต้องดู</h2><p class="empty">ไม่มีพื้นที่ที่ลดลง churn ผิดปกติ หรือเสียส่วนแบ่งในช่วงนี้</p></section>`;
-  return `<section class="panel mt att"><h2>ต้องดู <span>${level === "dist" ? "ระดับอำเภอ" : "ระดับตำบล"}, คลิกเพื่อเจาะลึก</span></h2><div class="tscroll"><table><tbody>
-    ${[...merged.values()].map(m => { const [n, sub] = label(m.g); return `<tr class="go" data-area="${esc(area(m.g))}" tabindex="0"><td class="name"><b>${esc(n)}</b><small>${esc(sub)}</small></td><td class="l">${m.tags.join("")}</td><td class="num">${m.vals.join("")}</td></tr>`; }).join("")}
+  return `<section class="panel mt att"><h2>ต้องดู <span>${S.sub ? "ตำบลนี้" : `${level === "dist" ? "ระดับอำเภอ" : "ระดับตำบล"}, คลิกเพื่อเจาะลึก`}</span></h2><div class="tscroll"><table><tbody>
+    ${[...merged.values()].map(m => { const [n, sub] = label(m.g), here = isHere(JSON.parse(area(m.g))); return `<tr${here ? "" : ` class="go" data-area="${esc(area(m.g))}" tabindex="0"`}><td class="name"><b>${esc(n)}</b><small>${esc(sub)}</small></td><td class="l">${m.tags.join("")}</td><td class="num">${m.vals.join("")}</td></tr>`; }).join("")}
   </tbody></table></div></section>`;
 }
 function moverLists(rows) {
