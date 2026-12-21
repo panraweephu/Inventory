@@ -158,12 +158,10 @@ h1 { text-wrap: balance; font-size: 26px; line-height: 1.2; margin: 0; font-weig
 .stat.lead dd { font-size: 30px; }
 .grid { display: grid; gap: 16px; margin-top: 16px; }
 .g-charts { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-.techtbl { margin-top: 10px; }
-.techtbl .spark svg { display: block; width: 96px; height: 22px; overflow: visible; }
-.techtbl td.l { font-weight: 600; }
-.techtbl tr.total td { font-weight: 700; border-bottom: 1px solid var(--line-2); }
-.techtbl-note { font-size: 13px; margin: 8px 0 0; }
-@media (max-width: 600px) { .techtbl th:nth-child(2), .techtbl td:nth-child(2) { display: none; } .techtbl th, .techtbl td { padding-left: 3px; padding-right: 3px; } .techtbl .pill { padding-left: 5px; padding-right: 5px; } }
+.techline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+.techline b { font-weight: 600; color: var(--ink); }
+.techline .v { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: auto; }
+@media (max-width: 600px) { .techline .v { margin-right: 0; } .techline b { flex-basis: 100%; } }
 .g-movers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .mt { margin-top: 16px; }
 h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -838,6 +836,7 @@ const gapNote = () => (LAYERS[S.ds].meta.gaps || []).length ? `<p class="note">$
 // ---------- how each number is computed (info tips) ----------
 const INFO = {
   act: "ยอด FTTH active ของเดือนล่าสุดในไฟล์ รวมทุกจุดในพื้นที่ที่เลือก",
+  actAll: "ยอด active ทุกเทคโนโลยี (FTTH + FTTB + FTTC) ของเดือนล่าสุดในไฟล์ รวมทุกจุดในพื้นที่ที่เลือก. YTD = เทียบกับเดือนธันวาคมปีก่อน",
   net: "ผลต่างยอด active: MoM เทียบเดือนก่อน, 3 เดือน เทียบ 3 เดือนก่อน, YTD เทียบเดือน Dec ของปีก่อน. ข้อมูลเก็บย้อนหลัง 12 เดือน เดือนที่เก่ากว่าหลุดออกเองเมื่ออัปโหลดเดือนใหม่. นับเฉพาะจุดที่มีตัวเลขทั้งสองเดือน (like-for-like). Happy Block ใช้คอลัมน์ WOW / MOM / 3M ของไฟล์ RM2. WoW มาจากไฟล์รายสัปดาห์",
   share: "นับจากจำนวนผลทดสอบความเร็ว OOKLA ไม่ใช่จำนวนลูกค้าจริง. AIS และ 3BB รวมเป็นกลุ่มเดียว. เส้นแนวโน้มมาจาก Happy Block ถ่วงน้ำหนักด้วยจำนวนผลทดสอบของแต่ละ block",
   util: "Port util = active ÷ port ทั้งหมด คิดเฉพาะจุดที่มีข้อมูล port. Port ว่าง = port ที่ยังไม่มีลูกค้า",
@@ -1011,8 +1010,9 @@ function kpiTiles(a, rows, rank) {
   };
   const rk = k => rank && rank[k] ? `<em title="เทียบกับ PBH อื่น">อันดับ ${rank[k]}/${D.pbhs.length}</em>` : "";
   return `<div class="tiles">
-    <section class="tile"><h3><span>FTTH active ${info("act")}</span></h3><div class="big">${fmt(a.act)}</div>
-      <div class="sub"><span>YTD ${pill(a.dl.ytd)}</span>${a.act && a.dl.ytd != null ? `<span>${(a.dl.ytd / (a.act - a.dl.ytd) * 100).toFixed(1)}%</span>` : ""}</div>${spark(m.tot, L.months)}</section>
+    ${(() => { const T = techTotals(rows, m, L), y = T.a.ytd, last = T.a.last ?? a.act; return `<section class="tile"><h3><span>${T.multi ? "Active ทุกเทคโนโลยี" : "FTTH active"} ${info(T.multi ? "actAll" : "act")}</span></h3><div class="big">${fmt(last)}</div>
+      <div class="sub"><span>YTD ${pill(y)}</span>${last && y != null ? `<span>${(y / (last - y) * 100).toFixed(1)}%</span>` : ""}</div>
+      ${T.multi ? `<div class="sub"><span>FTTH <b>${fmt(T.h.last)}</b></span><span>YTD ${pill(T.h.ytd)}</span></div>` : ""}${spark(T.all, L.months)}</section>`; })()}
     <section class="tile"><h3><span>Net add ${PER[S.p]} ${info("net")}</span>${rk("net")}</h3><div class="big ${cls(dl)}">${sgn(dl)}${a.act && dl != null ? ` <small class="flat" style="font-size:14px;font-weight:500">${(dl / (a.act - dl) * 100).toFixed(2)}%</small>` : ""}</div>
       <div class="sub"><span>เพิ่ม <b>${fmt(a.up)}</b> จุด</span><span>ลด <b>${fmt(a.down)}</b> จุด</span></div>${spark(m.net, L.months.slice(1), sgn)}</section>
     <section class="tile"><h3><span>True share (OOKLA) ${info("share")}</span>${rk("share")}</h3><div class="big">${pct(a.share)}</div>
@@ -1102,22 +1102,28 @@ function moverLists(rows) {
   const none = S.p === "wow" && !L.hasWow ? "ชุดข้อมูลนี้ไม่มีตัวเลขรายสัปดาห์" : "ไม่มีในช่วงนี้";
   return `<div class="grid g-movers">${miniList(DS[S.ds] + "ที่ลดลงมากสุด", "down", PER[S.p], mv(-1), none)}${miniList(DS[S.ds] + "ที่เพิ่มขึ้นมากสุด", "up", PER[S.p], mv(1), none)}</div>`;
 }
-// All technologies first, then each one with its own changes. Happy Blocks only have FTTH by month.
-function activeCharts(m, L) {
+// Active over all technologies (FTTH + FTTB + FTTC) where the file has them; Happy Blocks only have FTTH by month.
+// Changes are summed per place (places present in both months), like Net add everywhere else, so the numbers agree.
+function techTotals(rows, m, L) {
   const multi = L.rows.some(o => o.sB || o.sC), dec = ytdBase(L.months), n = L.months.length - 1;
-  const all = m.tot.map((v, k) => v == null ? null : v + (m.tb[k] ?? 0) + (m.tc[k] ?? 0));
+  const all = multi ? m.tot.map((v, k) => v == null ? null : v + (m.tb[k] ?? 0) + (m.tc[k] ?? 0)) : m.tot;
+  const sum = f => { let t = null; for (const o of rows) { const v = f(o); if (v != null) t = (t ?? 0) + v; } return t; };
+  const comb = o => o.s.map((v, k) => v == null ? null : v + (o.sB?.[k] ?? 0) + (o.sC?.[k] ?? 0));
   const d = (s, a) => a >= 0 && s[n] != null && s[a] != null ? s[n] - s[a] : null;
-  const lines = (multi ? [["รวม", all], ["FTTH", m.tot], ["FTTB", m.tb], ["FTTC", m.tc]] : [["FTTH", m.tot]]).filter(([, s]) => s.some(v => v));
-  const row = ([k, s]) => `<tr${k === "รวม" ? ' class="total"' : ""}><td class="l">${k}</td><td>${spark(s, L.months)}</td><td class="num">${fmt(s[n])}</td><td class="num">${pill(d(s, n - 1))}</td><td class="num">${pill(d(s, n - 3))}</td><td class="num">${pill(d(s, dec))}</td></tr>`;
-  return `<h2>${multi ? "Active ทุกเทคโนโลยี" : "FTTH active"} รายเดือน <span>${L.months[0]} ถึง ${L.months[n]}</span></h2>${lineChart(multi ? all : m.tot, L.months, fmt, 520, 150)}
-    <div class="tscroll techtbl"><table><thead><tr><th class="l">เทคโนโลยี</th><th class="l">แนวโน้ม</th><th>${L.months[n]}</th><th>MoM</th><th>3 เดือน</th><th>YTD</th></tr></thead><tbody>${lines.map(row).join("")}</tbody></table></div>
-    ${multi || L !== LAYERS.hpb ? "" : `<p class="flat techtbl-note">ไฟล์ Happy Block มี active รายเดือนเฉพาะ FTTH ดู FTTB / FTTC ได้ในแท็บหมู่บ้าน อาคาร หรือภาพรวม</p>`}`;
+  const h = { last: m.tot[n], mom: sum(o => o.dl.mom), m3: sum(o => o.dl.m3), ytd: sum(o => o.dl.ytd) };
+  const x = multi ? { last: all[n], mom: sum(o => d(comb(o), n - 1)), m3: sum(o => d(comb(o), n - 3)), ytd: sum(o => d(comb(o), dec)) } : h;
+  return { multi, all, a: x, h };
+}
+function activeCharts(rows, m, L) {
+  const T = techTotals(rows, m, L), n = L.months.length - 1;
+  return `<h2>${T.multi ? "Active ทุกเทคโนโลยี" : "FTTH active"} รายเดือน <span>${L.months[0]} ถึง ${L.months[n]}</span></h2>${lineChart(T.all, L.months, fmt, 520, 130)}
+    <div class="techline"><b>${T.multi ? "เฉพาะ FTTH" : "FTTH"}</b><span class="v">${fmt(T.h.last)}</span><span>MoM ${pill(T.h.mom)}</span><span>3 เดือน ${pill(T.h.m3)}</span><span>YTD ${pill(T.h.ytd)}</span></div>`;
 }
 function chartsRow(rows, L) {
   const m = monthly(rows, L.months.length), ss = shareSeries(LAYERS.hpb.rows.filter(inScope)), latest = L.months.at(-1);
   return `<div class="grid g-charts">
     <section class="panel chart"><h2>Net add รายเดือน <span>${L.months[1]} ถึง ${latest}</span></h2>${barChart(m.net, L.months.slice(1), 720, 300)}${gapNote()}</section>
-    <section class="panel chart">${activeCharts(m, L)}
+    <section class="panel chart">${activeCharts(rows, m, L)}
       <h2 class="mt">True share (OOKLA) รายช่วง <span>จาก Happy Block</span></h2>${lineChart(ss, D.hpb.meta.shareMonths, v => pct(v, 1), 520, 120)}</section>
   </div>`;
 }
