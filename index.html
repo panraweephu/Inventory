@@ -160,6 +160,21 @@ h1 { text-wrap: balance; font-size: 26px; line-height: 1.2; margin: 0; font-weig
 .stat.lead dd { font-size: 30px; font-variant-numeric: tabular-nums; }
 .grid { display: grid; gap: 16px; margin-top: 16px; }
 .g-charts { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.pltools { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.pltools input { flex: 1 1 240px; max-width: 360px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--bg); color: var(--ink); }
+.pltools input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.pltools .flat { font-size: 13px; margin-right: auto; }
+.pltable td.name small, .pltable td small { display: block; font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.pltable td.name { min-width: 160px; }
+.plmore { display: block; margin: 12px auto 0; }
+.pltable th, .pltable td { padding-left: 6px; padding-right: 6px; }
+.pltable td.name { white-space: normal; max-width: 230px; } /* long block names wrap instead of widening the table */
+@media (max-width: 760px) {
+  .pltable .opt, .pltable th:nth-child(10), .pltable td:nth-child(10) { display: none; } /* phone: name, active, net add, free ports */
+  .pltable td.name { min-width: 0; max-width: 140px; }
+  .pltable th { white-space: normal; }
+  .pltools input { max-width: none; }
+}
 .techline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
 .techline b { font-weight: 600; color: var(--ink); }
 .techline .v { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: auto; }
@@ -1962,7 +1977,8 @@ function renderDash() {
       + (key ? `<section class="panel mt"><h2>Net add รายเดือน แยกตาม${key === "pbh" ? " " : ""}${childLabel[key]} <span>สีเขียวเพิ่ม สีแดงลด. คลิกแถวเพื่อเจาะลึก</span></h2>${heatmap(groups, L.months, key)}</section>` : "")
       + attention(rows, S.role === "rh" && S.pbh == null ? "dist" : "sub")
       + (key ? `<section class="panel mt"><h2>${S.role === "rh" ? "Scorecard" : "เปรียบเทียบ"} ${childLabel[key]} <span>${groups.length} พื้นที่. คลิกหัวคอลัมน์เพื่อเรียง</span></h2>${areaTable(groups, key, a)}</section>` : "")
-      + (S.role === "rh" && S.pbh == null ? "" : moverLists(rows));
+      + (S.role === "rh" && S.pbh == null ? "" : moverLists(rows))
+      + placeList();
   }
   el.innerHTML = roleBar + head + (ROLE === "ADMIN" ? `<div id="adminPanel"></div>` : "") + (S.cmp ? compareView() : "") + body
     + (S.ds === "all" ? `<p class="note">ภาพรวมรวมหมู่บ้านและอาคาร ใช้เดือนที่มีทั้งสองไฟล์ (${LAYERS.all.months[0]} ถึง ${LAYERS.all.months.at(-1)}) เพื่อให้ยอดเทียบกันได้ หมู่บ้านจึงยังไม่นับเดือน ${LAYERS.village.months.at(-1)} ในมุมมองนี้. ราว 150 หมู่บ้านหยุดรายงานตั้งแต่ Aug 26 เส้นยอด active รวมจึงลดลงช่วงท้าย แต่ Net add นับเฉพาะจุดที่มีตัวเลขทั้งสองเดือน จึงไม่ได้รับผล</p>` : "")
@@ -1980,6 +1996,7 @@ function renderDash() {
   el.querySelectorAll("button[data-area]").forEach(b => b.onclick = () => setScope(...JSON.parse(b.dataset.area)));
   const nm = $("#nearMeDash"); if (nm) nm.onclick = toggleMe;
   addCsvButtons(el);
+  plBind();
   el.querySelectorAll("[data-role]").forEach(b => b.onclick = () => { const was = S.mine; S.role = b.dataset.role; clampState(); if (was !== S.mine) { S.dist = S.sub = null; S.sel = null; } render(); });
   el.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => setScope(+b.dataset.pick, null, null));
   el.querySelectorAll("[data-sort]").forEach(b => b.onclick = () => { const k = b.dataset.sort; S.dir = S.sort === k ? -S.dir : (k === "name" ? 1 : -1); S.sort = k; renderDash(); });
@@ -1992,6 +2009,67 @@ function renderDash() {
   onRow("tr[data-sel]", tr => select(tr.dataset.sel, true));
   el.querySelectorAll("[data-sel-btn]").forEach(b => b.onclick = () => select(b.dataset.selBtn, true));
   el.querySelectorAll("[data-map]").forEach(b => b.onclick = () => { [S.pbh, S.dist, S.sub] = drillTo(key, b.dataset.map); showTab("map", true); });
+}
+
+
+// ---------- every place in the area on screen: searchable, sortable list (not in ฝ่ายขาย, not for SALE) ----------
+const PL = { q: "", sort: "act", dir: -1, more: 50 };
+const plAct = o => o.act == null ? null : o.act + (o.sB?.at(-1) ?? 0) + (o.sC?.at(-1) ?? 0); // all technologies where the file has them
+function plCols() {
+  const hpb = S.ds === "hpb";
+  return [
+    ["name", "ชื่อ", o => o.name, o => `<b title="${esc(o.name)}">${esc(shortName(o.name))}</b><small>อ.${esc(o.dist)} ต.${esc(o.sub)}</small>`, "name"],
+    ["kind", "ประเภท", o => (S.ds === "all" ? DS[o.ds] + " " : "") + (o.kind || ""), o => esc((S.ds === "all" ? DS[o.ds] + (o.kind ? ", " : "") : "") + (o.kind || "–")), "l opt"],
+    ["tech", "เทคโนโลยี", o => o.tech || "", techTag, "l opt"],
+    ["size", hpb ? "HH" : "บ้าน / ห้อง", o => o.size, o => fmt(o.size), "num opt"],
+    ["act", "Active", plAct, o => fmt(plAct(o)), "num"],
+    ["net", `Net add ${PER[S.p]}`, o => o.dl[S.p], o => pill(o.dl[S.p]), "num"],
+    ["port", "Port", o => o.port, o => fmt(o.port), "num opt"],
+    ["av", "ว่าง", o => o.av, o => fmt(o.av), "num"],
+    ["util", "Util", o => o.util, o => pct(o.util, 0), "num opt"],
+    ["share", "True share", o => o.otot ? o.ot / o.otot : null, o => `${sbar(o)}${o.otot ? pct(o.ot / o.otot, 0) : "–"}${o.win ? `<small>ชนะ: ${esc(o.win)}</small>` : ""}`, "num"],
+    ["churn", "Churn/ด.", o => o.churnRate, o => pct(o.churnRate, 2), "num opt"],
+    ["fault", "Fault", o => o.fault, o => fmt(o.fault), "num opt"],
+    ["dl", "Download", o => o.dlAvg, o => o.dlAvg != null ? `${fmt(o.dlAvg)} <small class="flat">Mbps</small>` : "–", "num opt"],
+    ["grade", hpb ? "กลุ่ม" : "เกรด", o => o.grade || "", o => esc(o.grade || "–"), "l opt"],
+    ...(hpb ? [["end", "หมดสัญญา Y26", o => o.endY26, o => fmt(o.endY26), "num opt"]] : []),
+  ];
+}
+function plRows() {
+  const cols = plCols(), col = cols.find(c => c[0] === PL.sort) || cols[4], q = PL.q.trim().toLowerCase();
+  const rows = LAYERS[S.ds].rows.filter(inScope).filter(o => !q || [o.name, o.dist, o.sub, o.id, o.kind].some(v => String(v ?? "").toLowerCase().includes(q)));
+  const v = o => col[2](o);
+  // empty values always last, whichever way the column is sorted
+  rows.sort((x, y) => { const a = v(x), b = v(y); if (a == null || a === "") return 1; if (b == null || b === "") return -1; return (typeof a === "string" ? a.localeCompare(b, "th") : a - b) * PL.dir; });
+  return { cols, rows };
+}
+function placeList() {
+  return `<section class="panel mt plist-sec" id="plSec"><h2><span class="ttl"><b>รายการ ${DS[S.ds]} ในพื้นที่นี้</b></span> <span>คลิกหัวคอลัมน์เพื่อเรียง คลิกแถวเพื่อดูบนแผนที่</span></h2>
+    <div class="pltools"><input id="plQ" type="search" autocomplete="off" placeholder="ค้นหาชื่อ อำเภอ ตำบล หรือรหัส" aria-label="ค้นหาในรายการ" value="${esc(PL.q)}"><span id="plCount" class="flat"></span><button class="ghost sm" id="plCsv" type="button">CSV</button></div>
+    <div id="plBody"></div></section>`;
+}
+function plRender() {
+  const body = $("#plBody"); if (!body) return;
+  const { cols, rows } = plRows(), shown = rows.slice(0, PL.more);
+  $("#plCount").textContent = `${fmt(rows.length)} แห่ง${rows.length > shown.length ? `, แสดง ${fmt(shown.length)}` : ""}`;
+  const th = c => `<th class="${c[4]}"><button data-lsort="${c[0]}" type="button" ${PL.sort === c[0] ? `aria-sort="${PL.dir < 0 ? "descending" : "ascending"}"` : ""}>${c[1]}</button></th>`;
+  body.innerHTML = !rows.length ? `<p class="empty">ไม่พบ ${DS[S.ds]} ที่ตรงกับ "${esc(PL.q)}" ในพื้นที่นี้</p>`
+    : `<div class="tscroll"><table class="pltable"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${shown.map(o => `<tr class="go" data-psel="${o.ds}:${esc(o.id)}" tabindex="0">${cols.map(c => `<td class="${c[4]}">${c[3](o)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      ${rows.length > shown.length ? `<button class="ghost plmore" id="plMore" type="button">แสดงเพิ่มอีก ${fmt(Math.min(50, rows.length - shown.length))} แห่ง</button>` : ""}`;
+  body.querySelectorAll("[data-lsort]").forEach(b => b.onclick = () => { const k = b.dataset.lsort; PL.dir = PL.sort === k ? -PL.dir : (["name", "kind", "tech", "grade"].includes(k) ? 1 : -1); PL.sort = k; plRender(); });
+  body.querySelectorAll("tr[data-psel]").forEach(tr => { tr.onclick = () => select(tr.dataset.psel, true); tr.onkeydown = e => { if (e.key === "Enter") select(tr.dataset.psel, true); }; });
+  const m = $("#plMore"); if (m) m.onclick = () => { PL.more += 50; plRender(); };
+}
+function plBind() {
+  if (!$("#plSec")) return;
+  let tmr; $("#plQ").oninput = e => { clearTimeout(tmr); tmr = setTimeout(() => { PL.q = e.target.value; PL.more = 50; plRender(); }, 150); };
+  $("#plCsv").onclick = () => {
+    const { cols, rows } = plRows(), cell = v => { v = v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+    const head = ["อำเภอ", "ตำบล", ...cols.map(c => c[1])], csv = [head, ...rows.map(o => [o.dist, o.sub, ...cols.map(c => { const v = c[2](o); return ["util", "share", "churn"].includes(c[0]) ? (v == null ? "" : (v * 100).toFixed(2) + "%") : v; })])].map(r => r.map(cell).join(",")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `BMA West ${scopeName().replace(/[\\/:*?"<>|]/g, "")} รายการ${DS[S.ds]}.csv`.replace(/\s+/g, " "); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  plRender();
 }
 
 // ---------- map tab ----------
@@ -2262,7 +2340,7 @@ function render() {
 function setScope(pbh, dist, sub) {
   // jumping (search, map) to a place outside the CM area switches to the whole-PBH view instead of showing nothing
   if (S.mine && dist && ![...HOME.keys].some(k => k.startsWith(dist + "|") && (!sub || k === dist + "|" + sub))) S.role = "pbh";
-  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.sort = "act"; S.dir = -1;
+  S.pbh = LOCK ?? pbh; S.dist = dist; S.sub = sub; S.sort = "act"; S.dir = -1; PL.more = 50;
   clampState();
   if (S.sel && !inScope(findSel(S.sel) || {})) S.sel = null;
   render();
