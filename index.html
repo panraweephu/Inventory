@@ -1778,7 +1778,7 @@ function areaTable(list, key, avg) {
   const val = { name: g => String(childName(key, g.k)), n: g => g.a.n, act: g => g.a.act, wow: g => g.a.dl.wow ?? -1e9, mom: g => g.a.dl.mom ?? -1e9, m3: g => g.a.dl.m3 ?? -1e9, ytd: g => g.a.dl.ytd ?? -1e9, util: g => g.a.util ?? -1, av: g => g.a.av, churn: g => g.a.churnRate ?? -1, fault: g => g.a.faultRate ?? -1, share: g => g.a.share ?? -1 };
   if (!val[S.sort]) S.sort = "act";
   list.sort((x, y) => { const p = val[S.sort](x), q = val[S.sort](y); return (p < q ? -1 : p > q ? 1 : 0) * S.dir; });
-  const cols = [["name", childLabel[key]], ["n", "จุด"], ["act", "Active"], ...(L.hasWow ? [["wow", "WoW"]] : []), ["mom", "MoM"], ["m3", "3 เดือน"], ["ytd", "YTD"], ["util", "Util"], ["av", "Port ว่าง"], ["churn", "Churn/ด."], ["fault", "Fault"], ["share", "True / AIS+3BB"]];
+  const cols = [["name", childLabel[key]], ["n", "จุด"], ["act", "Active"], ...(L.hasWow ? [["wow", "WoW"]] : []), ["mom", "MoM"], ["m3", "3 เดือน"], ["ytd", "YTD"], ["util", "Util"], ["av", "Port ว่าง"], ["churn", "Churn/ด. (ล่าสุด)"], ["fault", "Fault (ล่าสุด)"], ["share", "True / AIS+3BB"]];
   const th = ([k, t]) => `<th class="${k === S.p ? "cur" : ""}"><button data-sort="${k}" ${S.sort === k ? `aria-sort="${S.dir < 0 ? "descending" : "ascending"}"` : ""}>${t}</button></th>`;
   const hot = (v, ref) => v != null && ref && v > ref * 1.25 ? "hot" : "";
   return `<div class="tscroll"><table><thead><tr>${cols.map(th).join("")}<th></th></tr></thead><tbody>${list.map(g => {
@@ -2029,8 +2029,8 @@ function plCols() {
     ["av", "ว่าง", o => o.av, o => fmt(o.av), "num"],
     ["util", "Util", o => o.util, o => pct(o.util, 0), "num opt"],
     ["share", "True share", o => o.otot ? o.ot / o.otot : null, o => `${sbar(o)}${o.otot ? pct(o.ot / o.otot, 0) : "–"}${o.win ? `<small>ชนะ: ${esc(o.win)}</small>` : ""}`, "num"],
-    ["churn", "Churn/ด.", o => o.churnRate, o => pct(o.churnRate, 2), "num opt"],
-    ["fault", "Fault", o => o.fault, o => fmt(o.fault), "num opt"],
+    ["churn", "Churn/ด. (ล่าสุด)", o => o.churnRate, o => pct(o.churnRate, 2), "num opt"],
+    ["fault", "Fault (ล่าสุด)", o => o.fault, o => fmt(o.fault), "num opt"],
     ["dl", "Download", o => o.dlAvg, o => o.dlAvg != null ? `${fmt(o.dlAvg)} <small class="flat">Mbps</small>` : "–", "num opt"],
     ...(hpb ? [["end", "หมดสัญญา Y26", o => o.endY26, o => fmt(o.endY26), "num opt"]] : []),
   ];
