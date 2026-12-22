@@ -1285,8 +1285,9 @@ const cls = n => n == null ? "flat" : n > 0 ? "up" : n < 0 ? "down" : "flat";
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const pbhShort = i => (D.pbhShort && D.pbhShort[i]) || D.pbhs[i].split(" : ")[1] || D.pbhs[i];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-// AIS and 3BB are one group now; the source still tags 3BB's fibre as "Fiber3".
-const winName = w => !w ? null : /AIS|3BB|Fiber3/i.test(w) ? "AIS+3BB" : /TRUE/i.test(w) ? "True" : w;
+// OOKLA leader from the same tester counts as the share bar (AIS and 3BB as one group). Not the file's
+// "Win OOKLA" column: that one does not follow the share (blocks it calls TRUE have a median True share of 0%).
+const ooklaLeader = o => !o.otot ? null : o.ot >= o.oa && o.ot >= o.on ? "True" : o.oa >= o.on ? "AIS+3BB" : "NT";
 
 // ---------- data ----------
 const LAYERS = {};
@@ -1298,10 +1299,12 @@ for (const key of ["hpb", "village", "building"]) {
     const ook = r[18] || [0, 0, 0, 0, 0];
     const o = {
       ds: key, id: r[0], name: r[1] || r[0], pbh: r[2], dist: r[3], sub: r[4], lat: r[5], lng: r[6], kind: r[7],
-      size: r[8], port: r[9], av: r[10], s, churn: r[15], fault: r[16], shareTrend: r[19], nc: r[20], win: winName(r[21]), grade: r[22],
+      size: r[8], port: r[9], av: r[10], s, churn: r[15], fault: r[16], shareTrend: r[19], nc: r[20], grade: r[22],
       tech: r[25], dlAvg: r[26], dlMax: r[27], fttcPort: r[28], fttcAv: r[29], sB: r[31] || null, sC: r[32] || null,
       act: r[30] ?? s[last] ?? null, ot: ook[0], oa: ook[1] + ook[2], on: ook[3], otot: ook[0] + ook[4], endY26: r[23], saleGrade: r[24],
+      subs: r[33] ?? null,
     };
+    o.win = ooklaLeader(o);
     o.dl = { wow: r[12], mom: key === "hpb" && r[13] != null ? r[13] : d(last, last - 1), m3: key === "hpb" && r[14] != null ? r[14] : d(last, last - 3), ytd: dec >= 0 ? d(last, dec) : null };
     o.util = o.port ? (o.act ?? 0) / o.port : null;
     o.churnRate = o.act ? (o.churn ?? 0) / o.act : null;
@@ -2023,15 +2026,16 @@ function plCols() {
     ["kind", "ประเภท", o => (S.ds === "all" ? DS[o.ds] + " " : "") + (o.kind || ""), o => S.ds === "all" ? `${DS[o.ds]}${o.kind ? `<small>${esc(o.kind)}</small>` : ""}` : esc(o.kind || "–"), "l opt kind"],
     ["tech", "เทคโนโลยี", o => o.tech || "", techTag, "l opt"],
     ["size", hpb ? "HH" : "บ้าน / ห้อง", o => o.size, o => fmt(o.size), "num opt"],
-    ["act", "Active", plAct, o => fmt(plAct(o)), "num"],
+    // Happy Blocks: Active is FTTH port active (what Port / Util / Net add use); customers on every technology below it
+    ["act", hpb ? "Active (port)" : "Active", plAct, o => `${fmt(plAct(o))}${o.subs ? `<small>ทุกเทค ${fmt(o.subs)}</small>` : ""}`, "num"],
     ["net", `Net add ${PER[S.p]}`, o => o.dl[S.p], o => pill(o.dl[S.p]), "num"],
     ["port", "Port", o => o.port, o => fmt(o.port), "num opt"],
     ["av", "ว่าง", o => o.av, o => fmt(o.av), "num"],
     ["util", "Util", o => o.util, o => pct(o.util, 0), "num opt"],
-    ["share", "True share", o => o.otot ? o.ot / o.otot : null, o => `${sbar(o)}${o.otot ? pct(o.ot / o.otot, 0) : "–"}${o.win ? `<small>ชนะ: ${esc(o.win)}</small>` : ""}`, "num"],
+    ["share", "True share", o => o.otot ? o.ot / o.otot : null, o => `${sbar(o)}${o.otot ? pct(o.ot / o.otot, 0) : "–"}${o.win ? `<small>${esc(o.win)} ชนะ</small>` : ""}`, "num"],
     ["churn", "Churn/ด. (ล่าสุด)", o => o.churnRate, o => pct(o.churnRate, 2), "num opt"],
     ["fault", "Fault (ล่าสุด)", o => o.fault, o => fmt(o.fault), "num opt"],
-    ["dl", "Download", o => o.dlAvg, o => o.dlAvg != null ? `${fmt(o.dlAvg)} <small class="flat">Mbps</small>` : "–", "num opt"],
+    ["dl", "DL (True)", o => o.dlAvg, o => o.dlAvg != null ? `${fmt(o.dlAvg)} <small class="flat">Mbps</small>` : "–", "num opt"],
     ...(hpb ? [["end", "หมดสัญญา Y26", o => o.endY26, o => fmt(o.endY26), "num opt"]] : []),
   ];
 }
