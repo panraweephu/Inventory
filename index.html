@@ -168,7 +168,8 @@ h1 { text-wrap: balance; font-size: 26px; line-height: 1.2; margin: 0; font-weig
 .pltable td.name { min-width: 160px; }
 .plmore { display: block; margin: 12px auto 0; }
 .pltable th, .pltable td { padding-left: 6px; padding-right: 6px; }
-.pltable td.name { white-space: normal; max-width: 230px; } /* long block names wrap instead of widening the table */
+.pltable td.name { white-space: normal; max-width: 230px; }
+.pltable td.kind { white-space: normal; max-width: 150px; min-width: 64px; } /* long building types wrap */ /* long block names wrap instead of widening the table */
 @media (max-width: 760px) {
   .pltable .opt, .pltable th:nth-child(10), .pltable td:nth-child(10) { display: none; } /* phone: name, active, net add, free ports */
   .pltable td.name { min-width: 0; max-width: 140px; }
@@ -2019,7 +2020,7 @@ function plCols() {
   const hpb = S.ds === "hpb";
   return [
     ["name", "ชื่อ", o => o.name, o => `<b title="${esc(o.name)}">${esc(shortName(o.name))}</b><small>อ.${esc(o.dist)} ต.${esc(o.sub)}</small>`, "name"],
-    ["kind", "ประเภท", o => (S.ds === "all" ? DS[o.ds] + " " : "") + (o.kind || ""), o => esc((S.ds === "all" ? DS[o.ds] + (o.kind ? ", " : "") : "") + (o.kind || "–")), "l opt"],
+    ["kind", "ประเภท", o => (S.ds === "all" ? DS[o.ds] + " " : "") + (o.kind || ""), o => S.ds === "all" ? `${DS[o.ds]}${o.kind ? `<small>${esc(o.kind)}</small>` : ""}` : esc(o.kind || "–"), "l opt kind"],
     ["tech", "เทคโนโลยี", o => o.tech || "", techTag, "l opt"],
     ["size", hpb ? "HH" : "บ้าน / ห้อง", o => o.size, o => fmt(o.size), "num opt"],
     ["act", "Active", plAct, o => fmt(plAct(o)), "num"],
@@ -2031,7 +2032,6 @@ function plCols() {
     ["churn", "Churn/ด.", o => o.churnRate, o => pct(o.churnRate, 2), "num opt"],
     ["fault", "Fault", o => o.fault, o => fmt(o.fault), "num opt"],
     ["dl", "Download", o => o.dlAvg, o => o.dlAvg != null ? `${fmt(o.dlAvg)} <small class="flat">Mbps</small>` : "–", "num opt"],
-    ["grade", hpb ? "กลุ่ม" : "เกรด", o => o.grade || "", o => esc(o.grade || "–"), "l opt"],
     ...(hpb ? [["end", "หมดสัญญา Y26", o => o.endY26, o => fmt(o.endY26), "num opt"]] : []),
   ];
 }
@@ -2056,7 +2056,7 @@ function plRender() {
   body.innerHTML = !rows.length ? `<p class="empty">ไม่พบ ${DS[S.ds]} ที่ตรงกับ "${esc(PL.q)}" ในพื้นที่นี้</p>`
     : `<div class="tscroll"><table class="pltable"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${shown.map(o => `<tr class="go" data-psel="${o.ds}:${esc(o.id)}" tabindex="0">${cols.map(c => `<td class="${c[4]}">${c[3](o)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
       ${rows.length > shown.length ? `<button class="ghost plmore" id="plMore" type="button">แสดงเพิ่มอีก ${fmt(Math.min(50, rows.length - shown.length))} แห่ง</button>` : ""}`;
-  body.querySelectorAll("[data-lsort]").forEach(b => b.onclick = () => { const k = b.dataset.lsort; PL.dir = PL.sort === k ? -PL.dir : (["name", "kind", "tech", "grade"].includes(k) ? 1 : -1); PL.sort = k; plRender(); });
+  body.querySelectorAll("[data-lsort]").forEach(b => b.onclick = () => { const k = b.dataset.lsort; PL.dir = PL.sort === k ? -PL.dir : (["name", "kind", "tech"].includes(k) ? 1 : -1); PL.sort = k; plRender(); });
   body.querySelectorAll("tr[data-psel]").forEach(tr => { tr.onclick = () => select(tr.dataset.psel, true); tr.onkeydown = e => { if (e.key === "Enter") select(tr.dataset.psel, true); }; });
   const m = $("#plMore"); if (m) m.onclick = () => { PL.more += 50; plRender(); };
 }
