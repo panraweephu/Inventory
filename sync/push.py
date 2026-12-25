@@ -27,8 +27,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 DASH = REPO.parent
-sys.path.insert(0, str(DASH / "BMA Project" / "sync"))
-from build import PBHS, build_data, render_page  # noqa: E402  same loaders as the local BMA preview
+sys.path.insert(0, str(HERE))
+from build import PBHS, build_data, render_page  # noqa: E402  also builds the local BMA preview
 
 # The Apps Script web app and the Google Sign-In client. `--page` writes both into index.html (and the CSP),
 # so these two lines are the only place to change them. CLIENT_ID must match OAUTH_CLIENT_ID in the script's properties.

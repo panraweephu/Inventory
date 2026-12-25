@@ -11,6 +11,10 @@
 !/sync/
 /sync/*
 !/sync/push.py
+!/sync/build.py
+!/sync/boundaries.py
+!/sync/boundaries.json
+!/sync/vendor/
 !/data/
 /data/*
 !/data/README.md
